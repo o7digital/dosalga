@@ -5,9 +5,12 @@ import { isProductVisible } from '../src/lib/productVisibility.js';
 
 const listing = {
   active: true,
+  status: 'approved',
+  salePrice: 650,
+  saleCurrency: 'MXN',
   metadata: {
     cjPriceProposal: { savedAt: '2026-11-17T12:00:00Z' },
-    wooPricePublication: { state: 'woo_verified', proposalSavedAt: '2026-11-17T12:00:00Z' },
+    wooPricePublication: { state: 'woo_verified', proposalSavedAt: '2026-11-17T12:00:00Z', price: 650, currency: 'MXN' },
   },
 };
 const product = {
@@ -46,4 +49,21 @@ test('ordinary white rows, failed red publications and missing listings stay hid
   assert.equal(isProductVisible(applyCatalogPublication(ordinary, {
     ...listing, metadata: { ...listing.metadata, wooPricePublication: { state: 'failed' } },
   })), false);
+});
+
+test('a published product turning yellow after source changes is hidden until reviewed again', () => {
+  const yellow = { ...listing, metadata: { ...listing.metadata, pendingSourceChanges: true } };
+  assert.equal(isProductVisible(applyCatalogPublication(product, yellow)), false);
+  assert.equal(isProductVisible(applyCatalogPublication(product, {
+    ...yellow, metadata: { ...yellow.metadata, pendingSourceChanges: false },
+  })), true);
+});
+
+test('an old publication cannot approve a changed price, currency, missing price or paused product', () => {
+  for (const change of [
+    { salePrice: 700 }, { saleCurrency: 'USD' }, { salePrice: 0 },
+    { salePrice: undefined }, { salePrice: NaN }, { status: 'paused' }, { status: 'archived' },
+  ]) {
+    assert.equal(isProductVisible(applyCatalogPublication(product, { ...listing, ...change })), false);
+  }
 });

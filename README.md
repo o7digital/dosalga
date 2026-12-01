@@ -41,11 +41,17 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/deploym
 
 Le catalogue public, les recherches, les catégories et le sitemap ne contiennent
 que les lignes actives dont la dernière proposition est verte dans l'admin
-(`woo_verified` avec la même date de proposition). Les fiches non validées,
-archivées ou bloquées ne sont pas accessibles directement.
+(`woo_verified` avec la même date de proposition, le même prix et la même devise
+que la fiche actuelle, sans données source en attente de contrôle). Une fiche qui
+repasse en jaune disparaît aussi des recherches, des catégories et du sitemap.
+Les fiches non validées, archivées ou bloquées ne sont pas accessibles directement.
 
 Les achats s'activent avec `NEXT_PUBLIC_COMMERCE_ENABLED=true` au moment du build.
 Le panier est actualisé à sa restauration et avant le paiement ; le serveur
 vérifie à nouveau l'approbation, le stock et les variantes avant toute création
 de commande. Le prix MXN vient de Railway. Un ancien panier ne permet pas de
 commander un produit retiré de la sélection.
+
+Vérification : `node --test tests/*.test.mjs`. Pour exercer aussi le filtre SQL
+avant pagination, définir `CATALOG_APPROVAL_TEST_DATABASE_URL` vers une base
+PostgreSQL de test ; les fixtures restent dans une requête, sans modifier de table.

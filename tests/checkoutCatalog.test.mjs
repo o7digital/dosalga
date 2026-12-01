@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateCheckoutItems, reconcileCart, CheckoutCatalogError, catalogIds } from '../src/lib/checkoutCatalog.mjs';
+import { applyCatalogPublication } from '../src/lib/catalogPublication.mjs';
 
 const green = {
   id: 10, name: 'Approved bag', type: 'variable', price: '650.00', stock_status: 'instock', purchasable: true,
@@ -40,4 +41,19 @@ test('a stored cart removes withdrawn products and updates stale prices before c
   assert.equal(result.cart[0].name, green.name);
   assert.deepEqual(result.removed, [30]);
   assert.equal(result.pricesChanged, true);
+});
+
+test('a previously published product turning yellow is removed from a saved cart and cannot be ordered', () => {
+  const yellow = applyCatalogPublication(green, {
+    active: true, status: 'approved', salePrice: 650, saleCurrency: 'MXN',
+    metadata: {
+      pendingSourceChanges: true,
+      cjPriceProposal: { savedAt: 'reviewed' },
+      wooPricePublication: { state: 'woo_verified', proposalSavedAt: 'reviewed', price: 650, currency: 'MXN' },
+    },
+  });
+  assert.throws(() => validateCheckoutItems([line], [yellow]), CheckoutCatalogError);
+  assert.deepEqual(reconcileCart([
+    { id: 10, quantity: 1, price: 650, variation: { id: 11 } },
+  ], [yellow]), { cart: [], removed: [10], pricesChanged: false });
 });

@@ -262,8 +262,12 @@ export const getCatalogProducts = async (options = {}) => {
   const result = await query(`
     SELECT storefront_catalog_products.payload,
            admin_listing.active AS admin_active,
+           admin_product.status AS admin_status,
+           admin_listing.sale_price AS admin_sale_price,
+           admin_listing.currency_code AS admin_currency,
            jsonb_build_object(
              'wooFrozen', admin_listing.metadata->'wooFrozen',
+             'pendingSourceChanges', admin_listing.metadata->'pendingSourceChanges',
              'wooPricePublication', admin_listing.metadata->'wooPricePublication',
              'cjPriceProposal', admin_listing.metadata->'cjPriceProposal'
            ) AS admin_metadata,
@@ -288,7 +292,11 @@ export const getCatalogProducts = async (options = {}) => {
   return result.rows.map((row) => applyCatalogPublication(applyRailwayPriceRegistry(
     row.payload,
     row.raw_currency ? row : null,
-  ), { active: row.admin_active, metadata: row.admin_metadata }));
+  ), {
+    active: row.admin_active, status: row.admin_status, metadata: row.admin_metadata,
+    salePrice: row.final_price ?? row.admin_sale_price,
+    saleCurrency: row.final_currency ?? row.admin_currency,
+  }));
 };
 
 export const getCatalogProduct = async (id) => {
@@ -297,8 +305,12 @@ export const getCatalogProduct = async (id) => {
   const result = await query(`
     SELECT storefront_catalog_products.payload,
            admin_listing.active AS admin_active,
+           admin_product.status AS admin_status,
+           admin_listing.sale_price AS admin_sale_price,
+           admin_listing.currency_code AS admin_currency,
            jsonb_build_object(
              'wooFrozen', admin_listing.metadata->'wooFrozen',
+             'pendingSourceChanges', admin_listing.metadata->'pendingSourceChanges',
              'wooPricePublication', admin_listing.metadata->'wooPricePublication',
              'cjPriceProposal', admin_listing.metadata->'cjPriceProposal'
            ) AS admin_metadata,
@@ -328,7 +340,11 @@ export const getCatalogProduct = async (id) => {
   return applyCatalogPublication(applyRailwayPriceRegistry(
     row.payload,
     row.raw_currency ? row : null,
-  ), { active: row.admin_active, metadata: row.admin_metadata });
+  ), {
+    active: row.admin_active, status: row.admin_status, metadata: row.admin_metadata,
+    salePrice: row.final_price ?? row.admin_sale_price,
+    saleCurrency: row.final_currency ?? row.admin_currency,
+  });
 };
 
 export const getCatalogCategories = async ({ hideEmpty = false } = {}) => {
@@ -343,6 +359,9 @@ export const getCatalogCategories = async ({ hideEmpty = false } = {}) => {
     LEFT JOIN store_listings admin_listing
       ON admin_listing.external_id = 'wp-dosalga-mexico-' || storefront_catalog_products.woo_id::text
     LEFT JOIN products admin_product ON admin_product.id = admin_listing.product_id
+    LEFT JOIN product_price_registry
+      ON product_price_registry.store_code = storefront_catalog_products.store_id
+     AND product_price_registry.woo_product_id = storefront_catalog_products.woo_id
     WHERE category.store_id = $1 AND ${approvedListingSql}
     GROUP BY category.woo_id, category.name, category.payload
     ${hideEmpty ? 'HAVING COUNT(DISTINCT storefront_catalog_products.woo_id) > 0' : ''}
