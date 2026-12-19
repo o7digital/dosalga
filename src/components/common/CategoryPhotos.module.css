@@ -1,0 +1,140 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 24px);
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  gap: 2%;
+  padding: 8px 0;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex: 1;
+}
+
+.strip::-webkit-scrollbar { display: none; }
+
+.bar button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  color: #301f1d;
+  background: transparent;
+  border-radius: 50%;
+}
+
+.bar button:focus-visible {
+  outline: 2px solid #251310;
+  outline-offset: -2px;
+}
+
+.bar .arrow {
+  height: 40px;
+  width: 40px;
+  border: 1px solid #dacfc7;
+  font-size: 18px;
+}
+
+.bar .arrow:disabled { opacity: .32; }
+
+.bar .arrow:enabled:hover {
+  color: white;
+  background: #830e1c;
+  border-color: #830e1c;
+}
+
+.strip .photo {
+  position: relative;
+  flex: 0 0 9.3333%;
+  scroll-snap-align: start;
+  aspect-ratio: 1;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.photo img,
+.photo i,
+.fallback,
+.label {
+  position: absolute;
+  inset: 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 10px);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f1e8de;
+  mix-blend-mode: multiply;
+}
+
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid transparent;
+}
+
+.photo img { box-shadow: 0 0 0 1px #7c45391c; }
+
+.photo[aria-pressed=true]::after { border-color: #990f25; }
+
+.photo i,
+.label,
+.fallback {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  background: #910f20;
+  color: #fff2d5;
+  font: 500 14px/1.15 var(--font-Jost);
+  overflow-wrap: anywhere;
+  mix-blend-mode: normal;
+}
+
+.photo i {
+  font-size: clamp(26px, 3vw, 46px);
+  background: radial-gradient(ellipse at top left, #be2236, #780519);
+}
+
+.photo .label {
+  opacity: 0;
+  background: #380510ba;
+  color: white;
+  transition: opacity .2s ease;
+}
+
+@media (hover: hover) {
+  .photo:hover .label { opacity: 1; }
+}
+
+.photo:focus-visible .label { opacity: 1; }
+
+@media (max-width: 1199px) {
+  .strip .photo { flex-basis: 12.57%; }
+}
+
+@media (max-width: 991px) {
+  .strip .photo { flex-basis: 15%; }
+}
+
+@media (max-width: 767px) {
+  .strip .photo { flex-basis: 18.4%; }
+  .bar .arrow { width: 28px; height: 42px; border: none; font-size: 16px; }
+  .photo .label, .fallback { font-size: 11px; }
+}
+
+@media (max-width: 520px) {
+  .strip .photo { flex-basis: 23.5%; }
+}
+
+@media (max-width: 375px) {
+  .strip .photo { flex-basis: 32%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .strip { scroll-behavior: smooth; }
+}

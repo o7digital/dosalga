@@ -119,7 +119,7 @@ const HeaderUomo = () => {
                             </Link>
 
                             {/* Language Switcher */}
-                            <div className="header-action-btn lang-switcher-wrapper">
+                            <div className="header-action-btn lang-switcher-wrapper d-none d-sm-block">
                                 <LanguageSwitcher />
                             </div>
 
@@ -132,7 +132,8 @@ const HeaderUomo = () => {
                             <button 
                                 className={`header-action-btn mobile-menu-toggle d-lg-none ${isMobileMenuOpen ? 'active' : ''}`}
                                 onClick={toggleMobileMenu}
-                                aria-label="Toggle menu"
+                                aria-label={lang === 'es' ? 'Menú' : 'Menu'}
+                                aria-expanded={isMobileMenuOpen}
                             >
                                 <span></span>
                                 <span></span>
@@ -201,6 +202,9 @@ const HeaderUomo = () => {
                                 </Link>
                             </li>
                         </ul>
+                        <div className="d-sm-none" onClick={toggleMobileMenu}>
+                            <LanguageSwitcher />
+                        </div>
                         <div className="mobile-menu-footer">
                             <div className="mobile-contact-info">
                                 <p>Need Help? Call us</p>
@@ -501,6 +505,21 @@ const HeaderUomo = () => {
                 @media (max-width: 991px) {
                     .header-wrapper {
                         height: 70px;
+                    }
+                    .header-actions { gap: 8px; }
+                    .header-action-btn.cart-wrapper:hover { transform: none; }
+                }
+
+                @media (max-width: 575px) {
+                    .header-wrapper { height: 62px; }
+                    .logo-img { width: min(33vw, 142px); height: auto; }
+                    .header-actions { gap: clamp(0px, 2vw - 6px, 6px); }
+                    .header-action-btn { padding: 8px 7px; }
+                    .cart-wrapper :global(.cart-dropdown) {
+                        position: fixed;
+                        top: 64px;
+                        right: 12px;
+                        width: calc(100vw - 24px);
                     }
                 }
             `}</style>

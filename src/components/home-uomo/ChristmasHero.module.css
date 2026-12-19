@@ -1,0 +1,112 @@
+.hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  background: #710611;
+  color: #fff8ed;
+  min-height: 35vw;
+  padding: clamp(36px, 4vw, 84px) 0;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: 65% top;
+}
+
+.copy {
+  margin-left: 7%;
+  width: 42%;
+  text-align: center;
+}
+
+.copy p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  margin: 0 0 1.5em;
+  color: #ffe3b0;
+  font: 600 clamp(11px, .9vw, 18px)/1.4 var(--font-Jost), sans-serif;
+  letter-spacing: .23em;
+  text-transform: uppercase;
+}
+
+.copy p::before,
+.copy p::after {
+  content: '✦';
+  font-size: 1.3em;
+}
+
+.hero .copy h1 {
+  margin: 0;
+  color: inherit;
+  font: 400 clamp(58px, 7.4vw, 170px)/.91 Baskerville, Georgia, 'Times New Roman', serif;
+  letter-spacing: -.045em;
+}
+
+.copy em {
+  display: block;
+  font-size: 1.08em;
+}
+
+.hero .copy a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3em;
+  background: #fff9f2;
+  border-radius: 4px;
+  color: #740915;
+  padding: .85em 1.6em;
+  margin-top: clamp(30px, 3vw, 64px);
+  font: 600 clamp(15px, 1.1vw, 21px)/1.4 var(--font-Jost), sans-serif;
+  text-decoration: none;
+}
+
+.hero .copy a:hover {
+  background: #ffe3b0;
+}
+
+.hero .copy a:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 5px;
+}
+
+@media (max-width: 950px) {
+  .copy { width: 49%; margin-left: 0; }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    display: block;
+    padding: min(65vw, 310px) 0 30px;
+  }
+
+  .photo {
+    height: min(77vw, 370px);
+  }
+
+  .photo img {
+    object-position: 86% top;
+  }
+
+  .photo::after {
+    content: '';
+    position: absolute;
+    inset: 56% 0 0;
+    background: linear-gradient(transparent, #710611 96%);
+  }
+
+  .copy { width: 100%; }
+  .copy p { margin-bottom: 10px; }
+  .hero .copy h1 { font-size: clamp(37px, 10.5vw, 58px); line-height: 1.1; }
+  .copy em { display: inline; }
+  .hero .copy a { margin-top: 20px; }
+}

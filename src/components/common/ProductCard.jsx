@@ -13,11 +13,12 @@ import { toast } from 'react-toastify';
 /**
  * Composant carte produit pour afficher un produit WooCommerce
  */
-const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
+const ProductCard = ({ product, compact = false, showCountdown = false, detailHref = null }) => {
   const { toggle, isInWishlist } = useWishlist();
   const { addToCart } = useCart();
   const router = useRouter();
   const [rating, setRating] = useState(0);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [showAlternate, setShowAlternate] = useState(false);
@@ -150,15 +151,17 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
 
   return (
     <>
-    <div className="product-card hover-btn" onMouseEnter={() => setShowAlternate(true)}>
-      <div className={`product-card-img${alternateReady && !imageFailed ? ' double-img' : ''}`} style={{ aspectRatio: '4 / 5' }}>
+    <div className="product-card hover-btn" onMouseEnter={compact ? undefined : () => setShowAlternate(true)}>
+      <div className={`product-card-img${alternateReady && !imageFailed ? ' double-img' : ''}`} style={{ aspectRatio: compact ? '1' : '4 / 5' }}>
         <Link legacyBehavior href={productLink}>
           <a>
             <Image
               src={mainImage} alt={name} className="img1"
               width={480} height={600} quality={70}
-              sizes="(max-width: 575px) 100vw, (max-width: 991px) 50vw, (max-width: 1399px) 33vw, 25vw"
-              style={{ width: '100%', height: 'auto', aspectRatio: '4 / 5', objectFit: 'contain' }}
+              sizes={compact
+                ? '(max-width: 700px) 50vw, (max-width: 991px) 33vw, (max-width: 1400px) 25vw, 310px'
+                : '(max-width: 575px) 100vw, (max-width: 991px) 50vw, (max-width: 1399px) 33vw, 25vw'}
+              style={{ width: '100%', height: 'auto', aspectRatio: compact ? '1' : '4 / 5', objectFit: 'contain' }}
               unoptimized={!canOptimizeProductImage(mainImage)}
               loading={showCountdown ? 'eager' : 'lazy'} decoding="async"
               onError={handleMainImageError}
@@ -262,7 +265,7 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
                 </svg>
               </button>
             </li>
-            <li>
+            {!compact && <li>
               <a 
                 href="#"
                 onClick={(e) => {
@@ -276,16 +279,10 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
                   <path d="M10.9999 6.64832C8.60039 6.64832 6.64819 8.60051 6.64819 11C6.64819 13.3994 8.60039 15.3516 10.9999 15.3516C13.3993 15.3516 15.3515 13.3994 15.3515 11C15.3515 8.60051 13.3993 6.64832 10.9999 6.64832ZM10.9999 13.9011C9.40013 13.9011 8.09878 12.5997 8.09878 11C8.09878 9.40029 9.40017 8.0989 10.9999 8.0989C12.5995 8.0989 13.9009 9.40029 13.9009 11C13.9009 12.5997 12.5996 13.9011 10.9999 13.9011Z" />
                 </svg>
               </a>
-            </li>
+            </li>}
           </ul>
         </div>
 
-        {/* Stock status overlay */}
-        {stock_status === 'outofstock' && (
-          <div className="out-of-stock">
-            <span>{isSpanish ? 'Agotado' : 'Out of stock'}</span>
-          </div>
-        )}
       </div>
 
       {/* Contenu de la carte */}
@@ -313,25 +310,40 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
           )}
         </p>
 
-        {/* Notation */}
-        <div className="rating">
-          <ul>{renderStars()}</ul>
-          <span>
-            {rating
-              ? isSpanish ? `Tu calificacion: ${rating}/5` : `Your rating: ${rating}/5`
-              : rating_count > 0
-                ? `(${rating_count})`
-                : ''}
-          </span>
-        </div>
+        {compact && (
+          <button
+            type="button"
+            className="card-options"
+            aria-label={isSpanish ? 'Calificar o compartir' : 'Rate or share'}
+            aria-expanded={optionsOpen}
+            onClick={() => setOptionsOpen(open => !open)}
+          >
+            <i className="bi bi-three-dots" aria-hidden="true" />
+          </button>
+        )}
+        {(!compact || optionsOpen) && (
+          <>
+            {/* Notation */}
+            <div className="rating">
+              <ul>{renderStars()}</ul>
+              <span>
+                {rating
+                  ? isSpanish ? `Tu calificacion: ${rating}/5` : `Your rating: ${rating}/5`
+                  : rating_count > 0
+                    ? `(${rating_count})`
+                    : ''}
+              </span>
+            </div>
 
-        {/* Partage */}
-        <div className="share-row">
-          <span>{isSpanish ? 'Compartir:' : 'Share:'}</span>
-          <a href={shareLinks.twitter} target="_blank" rel="noreferrer" aria-label="Share on Twitter/X">X</a>
-          <a href={shareLinks.facebook} target="_blank" rel="noreferrer" aria-label="Share on Facebook">Fb</a>
-          <a href={shareLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp">Wa</a>
-        </div>
+            {/* Partage */}
+            <div className="share-row">
+              <span>{isSpanish ? 'Compartir:' : 'Share:'}</span>
+              <a href={shareLinks.twitter} target="_blank" rel="noreferrer" aria-label="Share on Twitter/X">X</a>
+              <a href={shareLinks.facebook} target="_blank" rel="noreferrer" aria-label="Share on Facebook">Fb</a>
+              <a href={shareLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="Share on WhatsApp">Wa</a>
+            </div>
+          </>
+        )}
       </div>
       <span className="for-border" />
     </div>
@@ -383,6 +395,15 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
           margin-top: auto;
           margin-bottom: 8px;
         }
+        .card-options {
+          align-self: flex-end;
+          height: 30px;
+          width: 34px;
+          margin-top: -30px;
+          background: transparent;
+          color: #5c4a48;
+          font-size: 18px;
+        }
         .wishlist-toggle {
           background: transparent;
           border: none;
@@ -399,6 +420,7 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
         }
         .rating {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           gap: 6px;
         }
@@ -425,6 +447,7 @@ const ProductCard = ({ product, showCountdown = false, detailHref = null }) => {
         }
         .share-row {
           display: flex;
+          flex-wrap: wrap;
           align-items: center;
           gap: 8px;
           margin-top: 8px;

@@ -1,5 +1,5 @@
 import Head from 'next/head';
-import HeroSlider from '../../components/home-uomo/HeroSlider';
+import ChristmasHero from '../../components/home-uomo/ChristmasHero';
 import ShopPage from '../shop';
 
 export default function HomeEn() {
@@ -15,7 +15,7 @@ export default function HomeEn() {
         <meta property="og:locale" content="en_US" />
       </Head>
 
-      <HeroSlider />
+      <ChristmasHero lang="en" />
       <ShopPage />
     </>
   );

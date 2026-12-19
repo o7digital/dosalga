@@ -144,6 +144,7 @@ function detectMessageLanguage(message, fallbackLanguage) {
 
 export default function OliviaChatDosalga() {
   const router = useRouter();
+  const isCatalogue = /^\/(?:en\/|es\/)?shop$|^\/(?:en|es)?$/.test(router.pathname);
   const [visitorId] = useState(() => `dosalga-${Date.now()}-${Math.random().toString(16).slice(2)}`);
   // Use the browser pathname after hydration: Next can briefly expose the
   // source route during a locale rewrite, which left the widget in English.
@@ -307,13 +308,14 @@ export default function OliviaChatDosalga() {
       )}
 
       <div className="olivia-dosalga-closed">
-        {!isOpen && (
+        {!isOpen && !isCatalogue && (
           <button type="button" className="olivia-dosalga-teaser" onClick={() => setIsOpen(true)}>
             <span className="olivia-dosalga-avatar">O</span>
             <span>{OFFLINE ? "Offline" : copy.teaser}</span>
           </button>
         )}
-        <button type="button" className="olivia-dosalga-toggle" onClick={() => setIsOpen((v) => !v)} aria-label={isOpen ? copy.close : copy.open}>
+        <button type="button" className={`olivia-dosalga-toggle${isCatalogue ? ' compact' : ''}`} onClick={() => setIsOpen((v) => !v)} aria-label={isOpen ? copy.close : copy.open}>
+          {isCatalogue && !isOpen && <i className="bi bi-chat-dots" aria-hidden="true" />}
           {isOpen ? "x" : "Olivia"}
         </button>
       </div>
@@ -352,6 +354,7 @@ export default function OliviaChatDosalga() {
         .olivia-dosalga-avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #d20000; color: #fff; font-weight: 900; }
         @keyframes olivia-in{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}@keyframes olivia-msg{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
         .olivia-dosalga-toggle { min-width: 78px; height: 68px; padding: 0 14px; border-radius: 999px; box-shadow: 0 16px 44px rgba(0,0,0,.42); }
+        .olivia-dosalga-toggle.compact { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; height: 46px; font-size: 14px; color: white; background: #820e20; box-shadow: 0 5px 18px #34001038; }
         @media (max-width: 560px) { .olivia-dosalga-chat { right: 14px; bottom: 14px; } .olivia-dosalga-lead { grid-template-columns: 1fr; } }
       `}</style>
     </div>

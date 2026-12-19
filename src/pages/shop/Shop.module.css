@@ -1,0 +1,204 @@
+.catalog {
+  --wine: #820e20;
+  background: linear-gradient(#fcf7f1, #fff 330px);
+  scroll-margin-top: 80px;
+  padding: clamp(16px, 2vw, 34px) 0 72px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(20px, 2vw, 32px) 0 24px;
+}
+
+.catalog .tools h2 {
+  margin: 0;
+  color: #361719;
+  font: 400 clamp(32px, 3vw, 44px)/1.1 Baskerville, Georgia, 'Times New Roman', serif;
+  letter-spacing: -.035em;
+}
+
+.tools h2::before {
+  content: '✦';
+  display: inline-block;
+  margin-right: .55em;
+  color: #b7884c;
+  font-size: .62em;
+  vertical-align: .15em;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+}
+
+.search {
+  position: relative;
+  width: clamp(200px, 20vw, 280px);
+}
+
+.search i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 14px;
+  pointer-events: none;
+}
+
+.catalog .controls input[type=search],
+.catalog .controls select {
+  background-color: #fff;
+  color: #35292a;
+  font: 400 15px var(--font-Jost);
+  border: 1px solid #dfd5cd;
+  border-radius: 5px;
+  height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.catalog .controls input[type=search] {
+  padding-left: 40px;
+  width: 100%;
+}
+
+.catalog .controls select {
+  cursor: pointer;
+  width: 190px;
+}
+
+.catalog .controls input[type=search]:focus,
+.catalog .controls select:focus {
+  outline: 2px solid var(--wine);
+  outline-offset: 1px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 34px 22px;
+}
+
+.catalog .grid :global(.product-card) {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.grid :global(.product-card .product-card-img) {
+  background: #f7f5f2;
+  border-radius: 6px;
+}
+
+.grid :global(.product-card .product-card-img .overlay) {
+  pointer-events: none;
+  background: transparent;
+}
+
+.grid :global(.product-card .product-card-img .overlay .cart-area) {
+  pointer-events: auto;
+}
+
+.grid :global(.product-card .product-card-img > a .batch) {
+  left: 10px;
+  top: 10px;
+}
+
+.grid :global(.product-card .product-card-img > a .batch span) {
+  width: auto;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: var(--wine);
+}
+
+.grid :global(.product-card .product-card-img .view-and-favorite-area ul) {
+  opacity: 1;
+  transform: none;
+}
+
+.grid :global(.product-card .wishlist-toggle) {
+  background: #fffffff0;
+  border-radius: 50%;
+  padding: 8px;
+}
+
+.catalog .grid :global(.product-card .product-card-content) {
+  padding: 14px 0 0;
+  text-align: left;
+}
+
+.catalog .grid :global(.product-card .product-card-content p:not(.price)) {
+  order: -1;
+  margin: 0 0 5px;
+  line-height: 1;
+}
+
+.catalog .grid :global(.product-card .product-card-content p a) {
+  color: var(--wine);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+
+.catalog .grid :global(.product-card .product-card-content h6) {
+  min-height: 0;
+  margin-bottom: 6px;
+}
+
+.catalog .grid :global(.product-card .product-card-content h6 a) {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-transform: none;
+  margin: 0;
+  -webkit-line-clamp: 2;
+}
+
+.catalog .grid :global(.product-card .product-card-content .price) {
+  font-size: 17px;
+  margin: auto 0 0;
+  padding-right: 34px;
+  min-height: 30px;
+  line-height: 30px;
+}
+
+.catalog .more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 40px auto 0;
+  border-radius: 4px;
+  padding: 13px 40px;
+  background: var(--wine);
+  color: #fff;
+}
+
+.catalog .more:hover { background: #550812; }
+
+@media (max-width: 991px) {
+  .catalog { scroll-margin-top: 70px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }
+  .tools { align-items: flex-start; flex-direction: column; }
+  .controls { width: 100%; }
+  .search { flex: 1; min-width: 0; }
+}
+
+@media (max-width: 700px) {
+  .catalog { padding-top: 12px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; }
+  .tools { padding: 14px 0 18px; }
+  .controls { gap: 8px; }
+  .catalog .controls select { width: 43%; font-size: 14px; padding: 0 4px; }
+  .catalog .controls input[type=search] { padding-left: 30px; padding-right: 4px; font-size: 16px; }
+  .search i { left: 8px; }
+  .catalog .grid :global(.product-card .product-card-content h6 a) { font-size: 15px; }
+  .catalog .grid :global(.product-card .product-card-content p a) { font-size: 10px; }
+  .catalog .grid :global(.product-card .product-card-content .price) { font-size: 15px; }
+  .grid :global(.product-card .product-card-img .overlay .cart-area .add-cart-btn) {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
