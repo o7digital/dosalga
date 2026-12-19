@@ -2,6 +2,12 @@ const { PRODUCT_IMAGE_HOSTS } = require('./src/lib/productImages.cjs');
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Bundle the ESM parser for serverless runtimes that disable require(ESM).
+  experimental: { esmExternals: 'loose' },
+  transpilePackages: [
+    'sanitize-html', 'htmlparser2', 'domelementtype', 'domhandler',
+    'domutils', 'dom-serializer', 'entities',
+  ],
   pageExtensions: ['js', 'jsx', 'ts', 'tsx'],
   
   // Image Optimization

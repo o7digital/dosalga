@@ -1,220 +1,43 @@
-# 🚀 Optimisations SEO - Dosalga
+# Référencement de Dosalga au Mexique
 
-## 📋 Résumé des Optimisations Implémentées
+## État observé le 19 décembre 2026 avant publication
 
-### ✅ 1. Balises Canonical
-- **Pages EN**: `/`, `/about-us`, `/contact`
-- **Pages ES**: `/es`, `/es/about-us`, `/es/contact`
-- **Impact**: Évite le contenu dupliqué et améliore l'indexation
+La production servait 10 adresses dans le sitemap. Aucune ne menait aux produits ou aux catégories. Le HTML de l’accueil comportait deux liens canoniques et aucun lien vers une fiche. La fiche 39710 déclarait une adresse contenant le texte littéral `[id]`. Ces observations HTTP ne permettent pas de connaître le classement, le trafic ou le nombre de pages indexées par Google.
 
-### ✅ 2. Meta Descriptions Optimisées
-Toutes les pages ont maintenant des meta descriptions:
-- **Longueur optimale**: 150-160 caractères
-- **Mots-clés ciblés**: sportswear, activewear, premium, athletic wear
-- **Call-to-action**: "Shop", "Discover", "Learn more"
+## Adresses de référence
 
-### ✅ 3. Données Structurées (Schema.org JSON-LD)
+Le domaine canonique est `https://www.dosalga.online`. Les aperçus de développement restent exclus de l’indexation et indiquent ce domaine dans leurs métadonnées.
 
-#### Organization Schema
-```json
-{
-  "@type": "Organization",
-  "name": "Dosalga",
-  "url": "https://dosalga.com",
-  "logo": "https://dosalga.com/assets/img/sm-logo.svg",
-  "contactPoint": {
-    "telephone": "+52-965-871-8617",
-    "email": "contact@dosalga.store"
-  }
-}
+| Page | Espagnol du Mexique | Anglais pour le Mexique |
+| --- | --- | --- |
+| Accueil | `/` | `/en` |
+| Catalogue | `/shop` | `/en/shop` |
+| Exemple de catégorie | `/shop/chamarras-para-mujer` | `/en/shop/womens-jackets` |
+| Exemple de produit | `/shop/product/39710` | `/en/shop/product/39710` |
+| Exemple de politique | `/es/shipping-policy` | `/en/shipping-policy` |
+
+Les deux versions se référencent par `hreflang`. L’espagnol est la version par défaut. Les filtres en photo comportent des liens vers les catégories. Chaque page de résultats possède son adresse canonique, par exemple `/shop/chamarras-para-mujer?page=2`. Le bouton de chargement progressif conserve un lien vers la page suivante. Voir les recommandations de Google sur la [pagination des boutiques](https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading).
+
+## Publication et catalogue
+
+- Le serveur lit le catalogue Railway de la boutique MX. Les catégories proviennent des produits approuvés et visibles. Les textes adaptés au Mexique se trouvent dans `src/lib/productCopyMx.js` et les adresses des catégories dans `src/lib/storeSeo.mjs`.
+- La fiche inclut son prix en MXN, sa disponibilité, son fil d’Ariane et les [données structurées de produit](https://developers.google.com/search/docs/appearance/structured-data/product). Les variations et les tableaux de tailles restent sur la fiche.
+- Une fiche indisponible dans le catalogue public répond 404. Une panne de la base doit renvoyer 503 afin de distinguer un incident temporaire d’un retrait.
+- `/sitemap.xml` interroge le catalogue à travers une réécriture Next.js. Éviter tout fichier concurrent dans `public/sitemap.xml`. Le script `scripts/generate-sitemap.sh` affiche un instantané sur la sortie standard.
+
+## Contrôles de livraison
+
+Exécuter les contrôles sur une instance connectée au catalogue avec Node 22.
+
+```sh
+node scripts/verify-store-seo.mjs https://dosalga-git-dev-olivier-steineur.vercel.app
 ```
 
-#### Website Schema avec SearchAction
-```json
-{
-  "@type": "WebSite",
-  "name": "Dosalga",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://dosalga.com/shop?search={search_term_string}"
-  }
-}
-```
+La vérification lit le HTML sans JavaScript, les liens des catégories, le sitemap, les deux versions d’un produit et le statut d’un identifiant invalide. Les tests unitaires sont dans `tests/storeSeo.test.mjs`.
 
-### ✅ 4. Optimisation des Performances (next.config.js)
+## Suivi après mise en ligne
 
-#### Images
-- **Formats modernes**: AVIF, WebP
-- **Lazy loading**: Automatique
-- **Responsive images**: 8 tailles d'appareil
-- **Cache**: 60 secondes minimum
-
-#### Compression
-- **Gzip/Brotli**: Activé
-- **SWC Minifier**: Activé pour JS/CSS
-
-#### Headers de Cache
-```javascript
-// Images: 1 an de cache
-"Cache-Control": "public, max-age=31536000, immutable"
-
-// CSS/JS: 1 an de cache  
-"Cache-Control": "public, max-age=31536000, immutable"
-```
-
-### ✅ 5. Optimisation du Chargement
-
-#### Preconnect & DNS-Prefetch
-```html
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin />
-<link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-```
-
-### ✅ 6. Sitemap Dynamique
-
-#### API Route: `/api/sitemap`
-- Génère un sitemap XML depuis WooCommerce
-- Inclut automatiquement:
-  - Pages statiques (EN/ES)
-  - Produits publiés
-  - Catégories avec produits
-- **Cache**: 1 heure avec revalidation
-
-#### Script de Génération
-```bash
-./scripts/generate-sitemap.sh
-```
-Utiliser avant le build de production.
-
-## 📊 Score SEO
-
-| Avant | Après | Amélioration |
-|-------|-------|--------------|
-| **6/10** | **9/10** | **+50%** |
-
-## 🎯 Améliorations par Catégorie
-
-| Catégorie | Avant | Après | Amélioration |
-|-----------|-------|-------|--------------|
-| Balises Meta | 7/10 | 10/10 | +3 |
-| Données Structurées | 0/10 | 10/10 | +10 |
-| Performance Images | 5/10 | 9/10 | +4 |
-| Cache & Headers | 6/10 | 9/10 | +3 |
-| Sitemap | 4/10 | 9/10 | +5 |
-| Balises Canonical | 0/10 | 10/10 | +10 |
-
-## 🔍 Tests Recommandés
-
-### 1. Google Search Console
-- Soumettre le nouveau sitemap
-- Vérifier les données structurées
-- Tester l'indexation mobile
-
-### 2. PageSpeed Insights
-```
-https://pagespeed.web.dev/
-```
-- Score cible: 90+ (Mobile & Desktop)
-- Métriques Core Web Vitals
-
-### 3. Schema.org Validator
-```
-https://validator.schema.org/
-```
-- Valider Organization schema
-- Valider Website schema
-
-### 4. Rich Results Test
-```
-https://search.google.com/test/rich-results
-```
-- Tester les résultats enrichis
-
-## 🚀 Prochaines Étapes
-
-### À court terme (recommandé)
-1. **Images de produits**: Convertir en WebP/AVIF
-2. **Blog SEO**: Ajouter un blog avec articles optimisés
-3. **FAQ Schema**: Ajouter des données structurées FAQ
-4. **Breadcrumbs**: Implémenter avec Schema.org
-5. **Reviews Schema**: Ajouter sur les pages produits
-
-### À moyen terme
-1. **AMP Pages**: Version mobile accélérée
-2. **PWA**: Progressive Web App
-3. **Backlinks**: Stratégie de netlinking
-4. **Local SEO**: Si présence physique
-5. **Video Schema**: Pour tutoriels produits
-
-## 📈 Monitoring SEO
-
-### Outils à utiliser
-1. **Google Analytics 4** (déjà installé)
-2. **Google Search Console**
-3. **Ahrefs / SEMrush** (recommandé)
-4. **GTmetrix** pour la performance
-
-### KPIs à suivre
-- Trafic organique
-- Position moyenne des mots-clés
-- Taux de clics (CTR)
-- Core Web Vitals
-- Pages indexées
-
-## 🔧 Maintenance
-
-### Hebdomadaire
-- Vérifier les erreurs dans Search Console
-- Monitorer les Core Web Vitals
-
-### Mensuel
-- Mettre à jour le sitemap
-- Analyser les positions des mots-clés
-- Optimiser les pages sous-performantes
-
-### Trimestriel
-- Audit SEO complet
-- Analyse de la concurrence
-- Mise à jour du contenu
-
-## 📝 Notes Techniques
-
-### Configuration WooCommerce requise
-Pour le sitemap dynamique, définir dans `.env.local`:
-```bash
-NEXT_PUBLIC_WORDPRESS_SITE_URL=http://localhost:8000
-WC_CONSUMER_KEY=your_consumer_key
-WC_CONSUMER_SECRET=your_consumer_secret
-```
-
-### Génération du Sitemap
-```bash
-# En développement
-npm run dev
-curl http://localhost:3000/api/sitemap > public/sitemap.xml
-
-# Avant production
-./scripts/generate-sitemap.sh
-```
-
-### Vérification des Meta Tags
-Utiliser les DevTools du navigateur:
-```javascript
-// Console
-document.querySelector('link[rel="canonical"]')
-document.querySelector('meta[property="og:title"]')
-```
-
-## 🎓 Ressources
-
-- [Google SEO Starter Guide](https://developers.google.com/search/docs/beginner/seo-starter-guide)
-- [Schema.org Documentation](https://schema.org/)
-- [Next.js Image Optimization](https://nextjs.org/docs/basic-features/image-optimization)
-- [Web.dev Performance](https://web.dev/performance/)
-
----
-
-**Dernière mise à jour**: 3 janvier 2026
-**Version**: 1.0.0
-**Branch**: dev
+1. Vérifier la même commande sur le domaine public et inspecter la réponse de `/robots.txt`. Soumettre le sitemap de production dans la propriété Search Console correspondant au domaine.
+2. Inspecter l’accueil, une catégorie, sa deuxième page et une fiche disponible. Comparer l’adresse canonique déclarée et celle que Google sélectionne. Vérifier le prix dans le [test des résultats enrichis](https://search.google.com/test/rich-results).
+3. Dans Search Console, filtrer sur le Mexique et distinguer les recherches de marque des recherches génériques. Suivre les impressions, les clics, le taux de clics et la position par type de page et par appareil. Comparer 28 jours complets avant et après la publication et, si possible, la même période de l’année précédente pour tenir compte de Noël.
+4. Prioriser la révision des fiches encore partiellement en anglais selon leurs impressions au Mexique. Contrôler aussi les photos manquantes et les écarts entre le nombre de produits publics et les URL découvertes, explorées ou indexées.
