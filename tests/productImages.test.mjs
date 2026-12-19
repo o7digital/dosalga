@@ -35,3 +35,16 @@ test('card payload keeps searchable text and cart data without sending full imag
   assert.equal(card._links, undefined);
   assert.equal(source.variations.length, 1);
 });
+
+test('a reviewed gallery cover replaces a chart only for the matching product and file', () => {
+  const cover = 'https://cf.cjdropshipping.com/5c6360b6-5b8a-4b15-b1a6-44f887ade5d6.jpg';
+  const original = 'https://wp-dosalga-mx.o7digitalgroup.com/pair.jpg';
+  const chart = '<img src="https://cf.cjdropshipping.com/size-chart.jpg">';
+  const product = { id: 15388, images: [{ src: original }], description: chart + `<img src="${cover}">` };
+  const result = preferDescriptionProductImages(product);
+  assert.equal(result.images[0].src, cover);
+  assert.equal(result.images.filter(image => image.src === cover).length, 1);
+  assert.equal(preferDescriptionProductImages({ ...product, description: chart }).images[0].src, original);
+  assert.equal(preferDescriptionProductImages({ ...product, id: 9 }).images[0].src, original);
+  assert.deepEqual(preferDescriptionProductImages({ id: 15388 }).images, []);
+});

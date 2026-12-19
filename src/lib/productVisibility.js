@@ -78,10 +78,39 @@ export const getDescriptionProductImages = (product) => {
   }));
 };
 
+// Some MX galleries start with a missing Woo photo followed by a size chart.
+// Promote a reviewed photo only while that exact file is still in the product gallery.
+const galleryCovers = {
+  12523: '835c7e61-cb86-4c79-9c1e-868e1f466c52.jpg',
+  12881: '1636812116437.jpg',
+  13239: '1731553932297244672.jpg',
+  13833: '717e953f-9576-494c-835f-8a1899d50132_trans.jpeg',
+  13921: '2d61ae3e-3e13-47b7-9cac-09f20334da32.jpg',
+  15388: '5c6360b6-5b8a-4b15-b1a6-44f887ade5d6.jpg',
+  15428: 'e39a7709-a805-490a-916e-dfc7ab3d6fd0_trans.jpeg',
+  15480: '7d287fd0-c801-4e5e-988b-ca18014e6c0a.jpg',
+  15532: '7a195aeb-cd23-4425-9314-f9999f4f8609.jpg',
+  16926: '9cbd3ec9-fff2-4c3a-ba4e-0bc751cb931e_trans.jpeg',
+  17019: '5c19e671-5eff-4ec4-9f8b-1fe3d4c28452.jpg',
+  17059: '9e773acb-3635-4cf5-9cce-6fe5f08182d1_trans.jpeg',
+  17181: 'b663fccd-0962-4bfb-b9fc-8bac68b16d5f.jpg',
+  17464: '7c86749f-a9b5-4a53-aee1-95ef10acaa36.jpg',
+  17821: 'aabb1eaa-0285-4872-9979-b5e46ae077b6.jpg',
+  17901: '2f899038-d3ee-4cbd-a2a3-5b410357ff0a.jpg',
+  18475: 'e5fd7479-1e6e-4d1f-bee0-a77770ba13c9_trans.jpeg',
+  18538: '1d524fbc-2c76-44e0-9a8e-3b5922adf570.jpg',
+  18572: 'a06d63aa-8ba9-4ffd-847d-e5e84464882f.jpg',
+};
+
 export const preferDescriptionProductImages = (product) => {
   const catalogue = getVisibleProductImages(product);
   const description = getDescriptionProductImages(product);
   const candidates = [...catalogue.slice(0, 1), ...description.slice(0, 1), ...catalogue.slice(1), ...description.slice(1)];
+  const cover = galleryCovers[product?.id];
+  if (cover) {
+    const match = description.find(image => image.src.endsWith('/' + cover));
+    if (match) candidates.unshift(match);
+  }
   const seen = new Set();
   const images = candidates.filter(image => {
     const src = typeof image === 'string' ? image : image.src;
