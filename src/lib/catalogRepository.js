@@ -259,6 +259,13 @@ export const getCatalogProducts = async (options = {}) => {
     ? ''
     : ` LIMIT ${addValue(options.perPage || 24)} OFFSET ${addValue(((options.page || 1) - 1) * (options.perPage || 24))}`;
 
+  // The server-rendered grid needs supplier HTML only for reviewed covers
+  // and missing photos. The interactive search still gets the full text.
+  const needDescription = options.descriptionCoverIds
+    ? `(p.id = ANY(${addValue(options.descriptionCoverIds)}::bigint[])
+        OR COALESCE(p.images #>> '{0,src}', '') = ''
+        OR p.images #>> '{0,src}' ILIKE '%placeholder%')`
+    : 'TRUE';
   // Listing requests never need the full gallery metadata or variation payload.
   const payload = options.listing
     ? `jsonb_build_object(
@@ -267,7 +274,9 @@ export const getCatalogProducts = async (options = {}) => {
            FROM jsonb_array_elements(COALESCE(p.images, '[]')) AS gallery(image)
          ), 'price', p.price, 'sale_price', p.sale_price, 'regular_price', p.regular_price,
          'on_sale', p.on_sale, 'type', p.type, 'purchasable', p.purchasable,
-         'stock_status', p.stock_status, 'description', p.description, 'short_description', p.short_description
+         'stock_status', p.stock_status,
+         'description', CASE WHEN ${needDescription} THEN p.description END,
+         'short_description', CASE WHEN ${needDescription} THEN p.short_description END
        )`
     : 'storefront_catalog_products.payload';
   const listingFields = options.listing
@@ -286,8 +295,15 @@ export const getCatalogProducts = async (options = {}) => {
            jsonb_build_object(
              'wooFrozen', admin_listing.metadata->'wooFrozen',
              'pendingSourceChanges', admin_listing.metadata->'pendingSourceChanges',
-             'wooPricePublication', admin_listing.metadata->'wooPricePublication',
-             'cjPriceProposal', admin_listing.metadata->'cjPriceProposal'
+             'wooPricePublication', jsonb_build_object(
+               'state', admin_listing.metadata #> '{wooPricePublication,state}',
+               'price', admin_listing.metadata #> '{wooPricePublication,price}',
+               'currency', admin_listing.metadata #> '{wooPricePublication,currency}',
+               'proposalSavedAt', admin_listing.metadata #> '{wooPricePublication,proposalSavedAt}'
+             ),
+             'cjPriceProposal', jsonb_build_object(
+               'savedAt', admin_listing.metadata #> '{cjPriceProposal,savedAt}'
+             )
            ) AS admin_metadata,
            product_price_registry.raw_price,
            product_price_registry.raw_currency,

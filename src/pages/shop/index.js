@@ -51,6 +51,7 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
     listing.page === page && !search && sortKey === 'recommended';
   const start = (search || sortKey !== 'recommended' ? 0 : page - 1) * PAGE_SIZE;
   const cards = useInitial ? listing.cards : results.slice(start, start + limit);
+  const loadingMore = useInitial && loading && limit > PAGE_SIZE;
   const more = useInitial ? listing.more : start + limit < results.length;
   const shopPath = categoryPath(category, currentLang);
 
@@ -151,11 +152,11 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
               {more && (
                 <a className={styles.more} href={pagePath(shopPath, page + limit / PAGE_SIZE)}
                   onClick={event => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || useInitial) return;
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || error) return;
                     event.preventDefault();
-                    setLimit(n => n + PAGE_SIZE);
+                    if (!loadingMore) setLimit(n => n + PAGE_SIZE);
                   }}>
-                  {isSpanish ? 'Ver más' : 'Show more'}
+                  {loadingMore ? (isSpanish ? 'Cargando…' : 'Loading…') : (isSpanish ? 'Ver más' : 'Show more')}
                   <i className="bi bi-plus-lg" aria-hidden="true" />
                 </a>
               )}

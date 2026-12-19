@@ -5,7 +5,9 @@ import {
   normalizeWooProductTextToEnglish,
   translateWooProductDescriptionsToSpanish,
 } from '@/src/lib/productText';
-import { getPrimaryProductImageSrc, isProductVisible, preferDescriptionProductImages, storefrontCategories } from '@/src/lib/productVisibility';
+import {
+  galleryCovers, getPrimaryProductImageSrc, isProductVisible, preferDescriptionProductImages, storefrontCategories,
+} from '@/src/lib/productVisibility';
 
 import { buildCategories, recommendProducts } from './shopSelection.mjs';
 import { PAGE_SIZE, categoryPath } from './storeSeo.mjs';
@@ -71,7 +73,10 @@ export async function loadStoreProduct(id, lang) {
 }
 
 export async function loadStoreListing() {
-  const products = await getCatalogProducts({ all: true, listing: true, orderby: 'date', order: 'desc' });
+  const products = await getCatalogProducts({
+    all: true, listing: true, orderby: 'date', order: 'desc',
+    descriptionCoverIds: Object.keys(galleryCovers).map(Number),
+  });
   const visible = products.map(storefrontCategories).map(preferDescriptionProductImages).filter(isProductVisible);
   return { products: visible, categories: buildCategories(visible) };
 }

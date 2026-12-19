@@ -80,7 +80,7 @@ export const getDescriptionProductImages = (product) => {
 
 // Some MX galleries start with a missing Woo photo followed by a size chart.
 // Promote a reviewed photo only while that exact file is still in the product gallery.
-const galleryCovers = {
+export const galleryCovers = {
   12523: '835c7e61-cb86-4c79-9c1e-868e1f466c52.jpg',
   12881: '1636812116437.jpg',
   13239: '1731553932297244672.jpg',
