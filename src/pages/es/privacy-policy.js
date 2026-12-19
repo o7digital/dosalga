@@ -1,8 +1,11 @@
 import React from "react";
+import StoreHead from "@/src/components/common/StoreHead";
 
 const PrivacyPolicyEs = () => {
   return (
     <div className="privacy-policy-section pt-120 pb-120">
+      <StoreHead lang="es" path="/es/privacy-policy" enPath="/en/privacy-policy"
+        title="Aviso de privacidad | Dosalga México" description="Consulta cómo utiliza Dosalga tus datos personales y cómo contactar al equipo de privacidad." />
       <div className="container">
         <div className="row">
           <div className="col-lg-12">

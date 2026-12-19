@@ -1,4 +1,4 @@
-import Head from 'next/head';
+import StoreHead from './StoreHead';
 
 const CONTENT = {
   en: {
@@ -84,8 +84,7 @@ const SUPPORT_EMAIL = 'contact@dosalga.store';
 export default function CustomerContactPage({ language = 'en' }) {
   const lang = language === 'es' ? 'es' : 'en';
   const content = CONTENT[lang];
-  const siteUrl = 'https://www.dosalga.online';
-  const canonical = lang === 'en' ? `${siteUrl}/en/contact` : `${siteUrl}/contact`;
+
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -106,18 +105,7 @@ export default function CustomerContactPage({ language = 'en' }) {
 
   return (
     <>
-      <Head>
-        <title>{content.metaTitle}</title>
-        <meta name="description" content={content.metaDescription} />
-        <link rel="canonical" href={canonical} />
-        <link rel="alternate" hrefLang="en" href={`${siteUrl}/en/contact`} />
-        <link rel="alternate" hrefLang="es" href={`${siteUrl}/contact`} />
-        <link rel="alternate" hrefLang="x-default" href={`${siteUrl}/contact`} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={canonical} />
-        <meta property="og:title" content={content.metaTitle} />
-        <meta property="og:description" content={content.metaDescription} />
-      </Head>
+      <StoreHead lang={lang} path="/contact" title={content.metaTitle} description={content.metaDescription} />
 
       <main className="contact-page">
         <section className="contact-hero">

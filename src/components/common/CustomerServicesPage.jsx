@@ -1,4 +1,4 @@
-import Head from 'next/head';
+import StoreHead from './StoreHead';
 import Link from 'next/link';
 
 const CONTENT = {
@@ -151,24 +151,11 @@ const CONTENT = {
 export default function CustomerServicesPage({ language = 'en' }) {
   const lang = language === 'es' ? 'es' : 'en';
   const content = CONTENT[lang];
-  const siteUrl = 'https://www.dosalga.online';
-  const canonical = lang === 'en' ? `${siteUrl}/en/services` : `${siteUrl}/services`;
   const contactPath = lang === 'en' ? '/en/contact' : '/contact';
 
   return (
     <>
-      <Head>
-        <title>{content.metaTitle}</title>
-        <meta name="description" content={content.metaDescription} />
-        <link rel="canonical" href={canonical} />
-        <link rel="alternate" hrefLang="en" href={`${siteUrl}/en/services`} />
-        <link rel="alternate" hrefLang="es" href={`${siteUrl}/services`} />
-        <link rel="alternate" hrefLang="x-default" href={`${siteUrl}/services`} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={canonical} />
-        <meta property="og:title" content={content.metaTitle} />
-        <meta property="og:description" content={content.metaDescription} />
-      </Head>
+      <StoreHead lang={lang} path="/services" title={content.metaTitle} description={content.metaDescription} />
 
       <main className="customer-services">
         <section className="services-hero">

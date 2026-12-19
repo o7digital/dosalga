@@ -1,3 +1,5 @@
+import { namesMx, summariesMx } from './productCopyMx.js';
+
 const DESCRIPTION_FIELDS = ['description', 'short_description'];
 const TEXT_FIELDS = ['name', ...DESCRIPTION_FIELDS];
 const CATEGORY_NAME_ENGLISH_OVERRIDES = {
@@ -555,6 +557,8 @@ export const translateWooProductTextToSpanish = (product) => {
 
   return {
     ...translatedProduct,
+    ...(namesMx[product.id] && { name: namesMx[product.id] }),
+    ...(summariesMx[product.id] && { short_description: summariesMx[product.id] }),
     ...(productOverride ? {
       name: productOverride[0],
       short_description: `<p>${productOverride[1]}</p>`,

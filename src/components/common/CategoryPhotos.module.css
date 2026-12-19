@@ -17,7 +17,7 @@
 
 .strip::-webkit-scrollbar { display: none; }
 
-.bar button {
+.bar :is(button, a) {
   display: grid;
   place-items: center;
   padding: 0;
@@ -27,7 +27,7 @@
   border-radius: 50%;
 }
 
-.bar button:focus-visible {
+.bar :is(button, a):focus-visible {
   outline: 2px solid #251310;
   outline-offset: -2px;
 }

@@ -1,48 +1,11 @@
 import React from "react";
-import Head from "next/head";
+import StoreHead from "@/src/components/common/StoreHead";
 
 const ImpuestosYArancelesPage = () => {
-  const siteUrl = "https://dosalga.com";
-  const locales = ['en', 'es'];
-  const slugByLocale = {
-    en: '/taxes-and-duties',
-    es: '/impuestos-y-aranceles',
-  };
-  const currentLocale = 'es';
-  const hrefFor = (locale) => {
-    const slug = slugByLocale[locale] || '/taxes-and-duties';
-    return `${siteUrl}${locale === 'en' ? '' : `/${locale}`}${slug}`;
-  };
-  const ogLocale = 'es_ES';
-  const ogImage = `${siteUrl}/assets/img/sm-logo.svg`;
-
   return (
     <>
-      <Head>
-        <title>Impuestos y Aranceles de Importación | Dosalga</title>
-        <meta
-          name="description"
-          content="Política de Impuestos y Aranceles de Importación de Dosalga para pedidos internacionales, incluyendo entregas a Estados Unidos y México."
-        />
-        <link rel="canonical" href={hrefFor(currentLocale)} />
-
-        {locales.map((locale) => (
-          <link key={locale} rel="alternate" hrefLang={locale} href={hrefFor(locale)} />
-        ))}
-        <link rel="alternate" hrefLang="x-default" href={hrefFor('en')} />
-
-        <meta property="og:locale" content={ogLocale} />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content={hrefFor(currentLocale)} />
-        <meta property="og:title" content="Impuestos y Aranceles de Importación | Dosalga" />
-        <meta
-          property="og:description"
-          content="Consulta la política de Impuestos y Aranceles de Importación de Dosalga para pedidos internacionales."
-        />
-        <meta property="og:site_name" content="Dosalga" />
-        <meta property="og:image" content={ogImage} />
-        <meta property="og:image:alt" content="Dosalga" />
-      </Head>
+      <StoreHead lang="es" path="/es/taxes-and-duties" enPath="/en/taxes-and-duties"
+        title="Impuestos y Aranceles de Importación | Dosalga" description="Política de Impuestos y Aranceles de Importación de Dosalga para pedidos internacionales, incluyendo entregas a Estados Unidos y México." />
 
       <div className="privacy-policy-section pt-120 pb-120">
         <div className="container">

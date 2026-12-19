@@ -19,9 +19,21 @@ const nextConfig = {
   // Performance optimizations
   swcMinify: true,
   
+  async rewrites() {
+    return [{ source: '/sitemap.xml', destination: '/api/sitemap' }];
+  },
+
   // Headers for security and performance
   async headers() {
     return [
+      {
+        source: '/:lang(en|es)?/:page(my-account|checkout|order-tracking|maintenance)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
+      {
+        source: '/:lang(en|es)?/shop/:page(cart|checkout|whistlist|product-default)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex' }],
+      },
       {
         source: '/:all*(svg|jpg|jpeg|png|webp|avif|gif)',
         headers: [

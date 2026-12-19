@@ -13,14 +13,14 @@
   padding: clamp(20px, 2vw, 32px) 0 24px;
 }
 
-.catalog .tools h2 {
+.catalog .tools :is(h1, h2) {
   margin: 0;
   color: #361719;
   font: 400 clamp(32px, 3vw, 44px)/1.1 Baskerville, Georgia, 'Times New Roman', serif;
   letter-spacing: -.035em;
 }
 
-.tools h2::before {
+.tools :is(h1, h2)::before {
   content: '✦';
   display: inline-block;
   margin-right: .55em;
@@ -164,7 +164,21 @@
   line-height: 30px;
 }
 
+.catalog .intro {
+  margin: -8px 0 24px;
+  max-width: 70ch;
+  color: #614747;
+  font: 400 16px/1.5 var(--font-Jost);
+}
+
+.catalog .previous {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--wine);
+}
+
 .catalog .more {
+  width: fit-content;
   display: flex;
   align-items: center;
   justify-content: center;

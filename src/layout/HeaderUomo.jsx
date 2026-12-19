@@ -22,7 +22,7 @@ const HeaderUomo = () => {
         contact: { en: 'CONTACT', es: 'CONTACTO', de: 'KONTAKT', fr: 'CONTACT', it: 'CONTATTI', pt: 'CONTATO' },
     };
 
-    const localizedPath = (slug) => `/${lang}/${slug}`;
+    const localizedPath = (slug) => lang === 'es' ? `/${slug}` : `/${lang}/${slug}`;
     const localizedHome = lang === 'es' ? '/' : `/${lang}`;
     const localizedWishlist = `/${lang}/shop/whistlist`;
 
@@ -207,8 +207,8 @@ const HeaderUomo = () => {
                         </div>
                         <div className="mobile-menu-footer">
                             <div className="mobile-contact-info">
-                                <p>Need Help? Call us</p>
-                                <a href="tel:+33XXXXXXXXX">+33 X XX XX XX XX</a>
+                                <p>{lang === 'es' ? '¿Necesitas ayuda?' : 'Need help?'}</p>
+                                <a href="mailto:contact@dosalga.store">contact@dosalga.store</a>
                             </div>
                         </div>
                     </div>

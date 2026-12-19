@@ -2,12 +2,14 @@ import React, { useEffect } from "react";
 import HeaderUomo from "./HeaderUomo";
 import FooterUomo from "./FooterUomo";
 import AuthModal from "./AuthModal";
-import Breadcrumb from "../components/common/Breadcrumb";
+import { documentLanguage } from "../lib/storeSeo.mjs";
 import { useRouter } from "next/router";
-import Head from "next/head";
 
 const MainLayoutUomo = ({ children }) => {
   const route = useRouter();
+  useEffect(() => {
+    document.documentElement.lang = documentLanguage(route.pathname);
+  }, [route.pathname]);
 
   useEffect(() => {
     // Add the class to the <body> tag for Uomo style
@@ -23,13 +25,6 @@ const MainLayoutUomo = ({ children }) => {
 
   return (
     <>
-      <Head>
-        <title>Dosalga - Premium Sportswear & Active Lifestyle</title>
-        <meta name="description" content="Premium sportswear and active lifestyle products" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/assets/img/sm-logo.svg" />
-      </Head>
-      
       <AuthModal />
       <HeaderUomo />
       

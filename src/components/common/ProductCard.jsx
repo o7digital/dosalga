@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { canOptimizeProductImage } from '@/src/lib/productImages.cjs';
+import { categoryLabel, categoryPath } from '@/src/lib/storeSeo.mjs';
 import { useRouter } from 'next/router';
 import { useCountdownTimer } from '@/src/hooks/useCountdownTimer';
 import { useWishlist } from '@/src/contexts/WishlistContext';
@@ -57,10 +58,8 @@ const ProductCard = ({ product, compact = false, showCountdown = false, detailHr
   const hoverImage = imageCandidates[imageIndex + 1];
 
   // Extraire le nom de la première catégorie
-  const categoryName = categories[0]?.name || 'Produit';
-  const categoryLink = categories[0]?.id
-    ? `${localePrefix}/shop?category=${encodeURIComponent(categories[0].id)}`
-    : `${localePrefix}/shop`;
+  const categoryName = categories[0] ? categoryLabel(categories[0], currentLang) : 'Dosalga';
+  const categoryLink = categoryPath(categories[0], currentLang);
 
   // Calculer le pourcentage de réduction
   const discountPercentage = on_sale && regular_price && sale_price

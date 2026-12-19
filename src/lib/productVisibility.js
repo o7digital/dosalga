@@ -102,6 +102,20 @@ const galleryCovers = {
   18572: 'a06d63aa-8ba9-4ffd-847d-e5e84464882f.jpg',
 };
 
+// Correct misplaced MX items only in the public storefront. Never change the
+// underlying supplier listing or its publication status.
+const categoryCorrections = {
+  31134: ['men-sweater', { id: 36, slug: 'travel-bags', name: 'Travel Bags' }],
+  35254: ['hats', { id: 25, slug: 'shoes', name: 'Shoes' }],
+  20006: ['womens-sportswear', { id: 41, slug: 'men-sweater', name: "Men's Sweaters" }],
+};
+
+export function storefrontCategories(product) {
+  const correction = categoryCorrections[product.id];
+  if (!correction || product.categories?.length !== 1 || product.categories[0].slug !== correction[0]) return product;
+  return { ...product, categories: [correction[1]] };
+}
+
 export const preferDescriptionProductImages = (product) => {
   const catalogue = getVisibleProductImages(product);
   const description = getDescriptionProductImages(product);

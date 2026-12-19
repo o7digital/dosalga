@@ -1,3 +1,4 @@
+import { categoryPath, categoryLabel } from '@/src/lib/storeSeo.mjs';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { canOptimizeProductImage } from '@/src/lib/productImages.cjs';
@@ -6,11 +7,11 @@ import styles from './CategoryPhotos.module.css';
 
 function CategoryPhoto({ category }) {
   const [index, setIndex] = useState(0);
-  const candidates = [...new Set([
+  const candidates = [...new Set((category.photos || [
     getPrimaryProductImageSrc(category.cover),
     category.cover.images?.[1]?.src,
     ...category.products.slice(0, 4).map(getPrimaryProductImageSrc),
-  ].filter(Boolean))];
+  ]).filter(Boolean))];
   const src = candidates[index];
 
   return src ? (
@@ -57,6 +58,7 @@ export default function CategoryPhotos({ categories, selected, onSelect, isSpani
   }, [selected, categories.length]);
 
   const move = direction => strip.current.scrollBy({ left: direction * strip.current.clientWidth * 0.85 });
+  const lang = isSpanish ? 'es' : 'en';
   const all = { id: '', name: isSpanish ? 'Todas las categorías' : 'All categories' };
 
   return (
@@ -67,19 +69,30 @@ export default function CategoryPhotos({ categories, selected, onSelect, isSpani
       </button>
       <div className={styles.strip} ref={strip}>
         {[all, ...categories].map(category => (
-          <button
-            type="button"
+          <a
+            href={categoryPath(category.id && category, lang)}
+            role="button"
             key={category.id}
             className={styles.photo}
             aria-pressed={selected === category.id}
-            aria-label={category.name}
-            onClick={() => onSelect(category.id)}
+            aria-label={categoryLabel(category, lang)}
+            onKeyDown={event => {
+              if (event.key === ' ') {
+                event.preventDefault();
+                onSelect(category.id);
+              }
+            }}
+            onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              onSelect(category.id);
+            }}
           >
             {category.id
-              ? <CategoryPhoto key={category.cover.id} category={category} />
+              ? <CategoryPhoto key={category.coverId || category.cover.id} category={category} />
               : <i aria-hidden="true" className="bi bi-gift" />}
-            <span aria-hidden="true" className={styles.label}>{category.name}</span>
-          </button>
+            <span aria-hidden="true" className={styles.label}>{categoryLabel(category, lang)}</span>
+          </a>
         ))}
       </div>
       <button className={styles.arrow} type="button" disabled={edges.end} onClick={() => move(1)}

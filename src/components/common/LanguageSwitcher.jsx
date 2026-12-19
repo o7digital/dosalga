@@ -1,6 +1,7 @@
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import React from 'react';
+import { collections, categoryPath, policies } from '@/src/lib/storeSeo.mjs';
 
 const ALL_LANGUAGES = ['en', 'es', 'de', 'fr', 'it', 'pt'];
 const VISIBLE_LANGUAGES = ['en', 'es'];
@@ -17,6 +18,13 @@ const LanguageSwitcher = () => {
     const [pathWithQuery, hash = ''] = router.asPath.split('#');
     const [pathname, query = ''] = pathWithQuery.split('?');
     const queryParams = new URLSearchParams(query);
+    const policy = pathname.split('/').pop();
+    if (policies.includes(policy)) return '/' + targetLang + '/' + policy;
+    const category = Object.keys(collections).find(slug =>
+      pathname === categoryPath({ slug }, currentLang));
+    if (category) {
+      return categoryPath({ slug: category }, targetLang) + (query ? '?' + query : '') + (hash ? '#' + hash : '');
+    }
     const segments = pathname.split('/');
     if (ALL_LANGUAGES.includes(segments[1])) {
       segments[1] = targetLang === 'es' ? '' : targetLang;

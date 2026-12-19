@@ -1,30 +1,11 @@
 import React from "react";
-import Head from "next/head";
+import StoreHead from "@/src/components/common/StoreHead";
 
 const ShippingPolicyPage = () => {
-  const siteUrl = "https://dosalga.com";
-  const locales = ['en', 'es', 'de', 'fr', 'it', 'pt'];
-  const slugByLocale = { en: '/shipping-policy', es: '/shipping-policy', de: '/shipping-policy', fr: '/shipping-policy', it: '/shipping-policy', pt: '/shipping-policy' };
-  const currentLocale = 'en';
-  const hrefFor = (locale) => `${siteUrl}${locale === 'en' ? '' : `/${locale}`}${slugByLocale[locale]}`;
-  const ogLocale = 'en_US';
-
   return (
     <>
-      <Head>
-        <title>Shipping Policy | Dosalga</title>
-        <meta
-          name="description"
-          content="Shipping Policy for Dosalga international orders, including shipping times, order processing, and shipping responsibilities."
-        />
-        <link rel="canonical" href={hrefFor(currentLocale)} />
-        {locales.map((locale) => (
-          <link key={locale} rel="alternate" hrefLang={locale} href={hrefFor(locale)} />
-        ))}
-        <link rel="alternate" hrefLang="x-default" href={hrefFor('en')} />
-        <meta property="og:locale" content={ogLocale} />
-        <meta property="og:url" content={hrefFor(currentLocale)} />
-      </Head>
+      <StoreHead lang="en" path="/es/shipping-policy" enPath="/en/shipping-policy"
+        title="Shipping Policy | Dosalga" description="Shipping Policy for Dosalga international orders, including shipping times, order processing, and shipping responsibilities." />
 
       <div className="privacy-policy-section pt-120 pb-120">
         <div className="container">

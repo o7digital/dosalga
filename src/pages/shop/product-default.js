@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Head from 'next/head';
+import StoreHead from '@/src/components/common/StoreHead';
+import { breadcrumb, categoryLabel, categoryPath, productPath, productSchema } from '@/src/lib/storeSeo.mjs';
 import { useRouter } from 'next/router';
 import { useProduct, useProducts } from '@/src/hooks/useProducts';
 import { useCart } from '@/src/contexts/CartContext';
@@ -41,7 +42,7 @@ const isVariationAvailable = (variation) => {
   return variation?.purchasable !== false && variation?.stock_status !== 'outofstock';
 };
 
-const ProductDefaultPage = () => {
+const ProductDefaultPage = ({ initialProduct, unavailable }) => {
   const router = useRouter();
   const { addToCart } = useCart();
   const supportedLocales = ['es', 'de', 'fr', 'it', 'pt'];
@@ -58,10 +59,10 @@ const ProductDefaultPage = () => {
   const pathId = pathSegments[pathSegments.length - 2] === 'product'
     ? pathSegments[pathSegments.length - 1]
     : undefined;
-  const { products: fallbackProducts } = useProducts({ per_page: 1, orderby: 'date', order: 'desc', lang: currentLang });
+  const { products: fallbackProducts } = useProducts({ per_page: 1, orderby: 'date', order: 'desc', lang: currentLang }, { enabled: !queryId && !pathId && !unavailable });
   const resolvedId = queryId || pathId || fallbackProducts[0]?.id;
 
-  const { product, loading, error } = useProduct(resolvedId, { lang: currentLang });
+  const { product, loading, error } = useProduct(unavailable ? null : resolvedId, { lang: currentLang, initialProduct });
 
   const [selectedImage, setSelectedImage] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -191,7 +192,7 @@ const ProductDefaultPage = () => {
     ? product.images
     : [{ src: '/assets/img/placeholder.png', alt: product?.name || 'Product image' }];
 
-  const defaultImageIndex = images.length - 1;
+  const defaultImageIndex = 0;
   const currentImage = images[selectedImage ?? defaultImageIndex] || images[defaultImageIndex];
   const displayImage = previewVariation?.image?.src
     ? {
@@ -201,62 +202,24 @@ const ProductDefaultPage = () => {
     : currentImage;
   const ratingCount = Number.parseInt(product?.rating_count || 0, 10);
   const ratingValue = Number.parseFloat(product?.average_rating || 0);
-  const productSummary = useMemo(() => {
-    const text = htmlToPlainText(product?.short_description || product?.description || '');
-    if (!text) return '';
-    return text.length > 260 ? `${text.slice(0, 260).trim()}...` : text;
-  }, [product?.description, product?.short_description]);
-  const productDescription = useMemo(() => {
-    return product?.description || product?.short_description || '';
-  }, [product?.description, product?.short_description]);
-  const siteUrl = 'https://www.dosalga.online';
-  const locales = ['en', 'es', 'de', 'fr', 'it', 'pt'];
-  const productHrefFor = (locale) => locale === 'es'
-    ? `${siteUrl}/shop/product/${resolvedId}`
-    : `${siteUrl}/${locale}/shop/product/${resolvedId}`;
-  const canonicalUrl = productHrefFor(currentLang);
-  const productStructuredData = product ? {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.name,
-    description: productSummary || undefined,
-    image: images.map((image) => image.src).filter(Boolean),
-    sku: product.sku || undefined,
-    offers: product.price ? {
-      '@type': 'Offer',
-      url: canonicalUrl,
-      price: Number(product.price),
-      priceCurrency: 'MXN',
-      availability: product.stock_status === 'outofstock'
-        ? 'https://schema.org/OutOfStock'
-        : 'https://schema.org/InStock',
-    } : undefined,
-  } : null;
-  const seoTitle = product?.name ? `${product.name} | Dosalga` : `${isSpanish ? 'Producto' : 'Product'} | Dosalga`;
-  const seoDescription = productSummary || (isSpanish
-    ? 'Consulta los detalles, el precio y la disponibilidad de este producto Dosalga.'
-    : 'View the details, price, and availability of this Dosalga product.');
-  const seoHead = (
-    <Head>
-      <title>{seoTitle}</title>
-      <meta name="description" content={seoDescription} />
-      <link rel="canonical" href={canonicalUrl} />
-      {locales.map((locale) => (
-        <link key={locale} rel="alternate" hrefLang={locale} href={productHrefFor(locale)} />
-      ))}
-      <link rel="alternate" hrefLang="x-default" href={productHrefFor('en')} />
-      <meta property="og:type" content="product" />
-      <meta property="og:url" content={canonicalUrl} />
-      <meta property="og:title" content={seoTitle} />
-      <meta property="og:description" content={seoDescription} />
-      {images[0]?.src && <meta property="og:image" content={images[0].src} />}
-      {productStructuredData && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productStructuredData) }}
-        />
-      )}
-    </Head>
+  const productDescription = product?.description || product?.short_description || '';
+  const productSummary = htmlToPlainText(product?.short_description || '').slice(0, 220);
+  const category = product?.categories?.[0];
+  const crumbs = product ? [
+    { name: isSpanish ? 'Tienda' : 'Shop', path: categoryPath(null, currentLang) },
+    ...(category ? [{ name: categoryLabel(category, currentLang), path: categoryPath(category, currentLang) }] : []),
+    { name: product.name, path: productPath(product.id, currentLang) },
+  ] : [];
+  const price = product?.on_sale && product.sale_price ? product.sale_price : product?.price;
+  const details = productSummary || (isSpanish
+    ? 'Consulta las fotos, las características y la disponibilidad en Dosalga México.'
+    : 'Check photos, details and availability at Dosalga Mexico.');
+  const description = product && [product.name, price && formatPrice(price), details].filter(Boolean).join(' · ');
+  const seoHead = product && (
+    <StoreHead lang={currentLang} path={productPath(product.id, 'es')} type="product"
+      title={product.name + (isSpanish ? ' | Dosalga México' : ' | Dosalga Mexico')}
+      description={description} image={images[0]?.src}
+      schema={[productSchema(product, currentLang, description), breadcrumb(crumbs)]} />
   );
 
   const renderStars = () => {
@@ -316,6 +279,12 @@ const ProductDefaultPage = () => {
     }
   };
 
+  if (unavailable) {
+    return <p className="container py-5" role="alert">
+      {isSpanish ? 'La tienda no está disponible en este momento. Inténtalo de nuevo en unos minutos.' : 'The store is temporarily unavailable. Please try again in a few minutes.'}
+    </p>;
+  }
+
   if (loading || !resolvedId) {
     return (
       <>
@@ -348,23 +317,34 @@ const ProductDefaultPage = () => {
       {seoHead}
       <div className="shop-details-top-section mt-110 mb-110">
         <div className="container-xl container-fluid-lg container">
+          <nav className="product-trail" aria-label={isSpanish ? 'Ruta de navegación' : 'Breadcrumb'}>
+            {crumbs.map((item, i) => i === crumbs.length - 1
+              ? <span key={item.path} aria-current="page">{item.name}</span>
+              : <React.Fragment key={item.path}>
+                  <Link href={item.path}>{item.name}</Link>
+                  <span aria-hidden="true">/</span>
+                </React.Fragment>)}
+          </nav>
           <div className="row gy-5">
             <div className="col-lg-6">
                 <div className="shop-details-img">
                   <div className="shop-details-tab-img product-img--main" style={{ overflow: 'hidden' }}>
-                    <img src={displayImage.src} alt={displayImage.alt || product.name} />
+                    <img src={displayImage.src} alt={product.name}
+                      onError={event => {
+                        if (images[1] && event.currentTarget.src === images[0].src) setSelectedImage(1);
+                      }} />
                   </div>
 
                 {images.length > 1 && (
                   <div className="nav nav-pills product-thumbs" aria-orientation="vertical">
                     {images.map((img, index) => (
                       <button
-                        key={img.id || index}
+                        key={index}
                         className={`nav-link ${(selectedImage ?? defaultImageIndex) === index ? 'active' : ''}`}
                         type="button"
                         onClick={() => setSelectedImage(index)}
                       >
-                        <img src={img.src} alt={img.alt || product.name} />
+                        <img loading="lazy" src={img.src} alt={img.alt || product.name} />
                       </button>
                     ))}
                   </div>
@@ -376,16 +356,16 @@ const ProductDefaultPage = () => {
               <div className="shop-details-content">
                 <h1>{product.name}</h1>
 
-                <div className="rating-review">
+                {ratingCount > 0 && <div className="rating-review">
                   <div className="rating">
                     <div className="star">{renderStars()}</div>
                     <p>
                       {isSpanish
-                        ? `(${ratingCount} resena${ratingCount === 1 ? '' : 's'})`
+                        ? `(${ratingCount} reseña${ratingCount === 1 ? '' : 's'})`
                         : `(${ratingCount} customer review${ratingCount > 1 ? 's' : ''})`}
                     </p>
                   </div>
-                </div>
+                </div>}
 
                 {productSummary && (
                   <p className="product-summary">{productSummary}</p>
@@ -419,7 +399,7 @@ const ProductDefaultPage = () => {
 
                     return (
                       <div key={key} className="quantity-color">
-                        <h6 className="widget-title">{attribute.name}</h6>
+                        <h6 className="widget-title">{isSpanish && isSizeAttribute(attribute) ? 'Talla' : attribute.name}</h6>
                         <div className="size-options">
                           {attribute.options.map((option) => {
                             const isActive = selectedOptions[key] === option;
@@ -454,11 +434,11 @@ const ProductDefaultPage = () => {
                     {product.sku && <li><span>SKU:</span> {product.sku}</li>}
                     {Array.isArray(product.categories) && product.categories.length > 0 && (
                       <li>
-                        <span>{isSpanish ? 'Categoria:' : 'Category:'}</span>{' '}
+                        <span>{isSpanish ? 'Categoría:' : 'Category:'}</span>{' '}
                         {product.categories.map((category, index) => (
                             <React.Fragment key={category.id || category.slug || index}>
-                            <Link legacyBehavior href={`${localePrefix}/shop`}>
-                              <a>{category.name}</a>
+                            <Link legacyBehavior href={categoryPath(category, currentLang)}>
+                              <a>{categoryLabel(category, currentLang)}</a>
                             </Link>
                             {index < product.categories.length - 1 ? ', ' : ''}
                           </React.Fragment>
@@ -479,7 +459,7 @@ const ProductDefaultPage = () => {
             <div className="shop-details-description-nav mb-30">
               <ul className="nav nav-tabs">
                 <li className="nav-item" role="presentation">
-                  <button className="nav-link active" type="button">{isSpanish ? 'Descripcion' : 'Description'}</button>
+                  <button className="nav-link active" type="button">{isSpanish ? 'Descripción' : 'Description'}</button>
                 </li>
               </ul>
             </div>
@@ -492,6 +472,17 @@ const ProductDefaultPage = () => {
       )}
 
       <style jsx>{`
+        .product-trail {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 6px 12px;
+          font-size: 15px;
+          margin-bottom: 20px;
+          color: #655451;
+        }
+        .product-trail :global(a) { color: #820e20; }
+
         .shop-details-img {
           display: grid;
           grid-template-columns: 84px minmax(0, 1fr);

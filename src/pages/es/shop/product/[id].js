@@ -1,1 +1,1 @@
-export { default } from '../../../shop/product/[id]';
+export { default, getServerSideProps } from '../../../shop/product/[id]';

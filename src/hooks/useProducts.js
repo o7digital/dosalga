@@ -27,6 +27,7 @@ export const useProducts = (initialParams = {}, options = {}) => {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const enabled = options.enabled !== false;
   const paramsKey = JSON.stringify(initialParams);
   const refreshIntervalMs = options.refreshIntervalMs ?? getWooCommerceRefreshIntervalMs();
 
@@ -65,6 +66,7 @@ export const useProducts = (initialParams = {}, options = {}) => {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchProducts(initialParams);
 
     if (!refreshIntervalMs) {
@@ -76,7 +78,7 @@ export const useProducts = (initialParams = {}, options = {}) => {
     }, refreshIntervalMs);
 
     return () => { requestVersion.current++; window.clearInterval(intervalId); };
-  }, [paramsKey, refreshIntervalMs]);
+  }, [paramsKey, refreshIntervalMs, enabled]);
 
   const refetch = (params = {}) => {
     fetchProducts(params);
@@ -95,6 +97,7 @@ export const useProduct = (productId, options = {}) => {
   const [error, setError] = useState(null);
   const refreshIntervalMs = options.refreshIntervalMs ?? getWooCommerceRefreshIntervalMs();
   const lang = options.lang;
+  const initial = options.initialProduct;
 
   useEffect(() => {
     if (!/^[1-9]\d*$/.test(String(productId ?? ''))) {
@@ -143,7 +146,7 @@ export const useProduct = (productId, options = {}) => {
       }
     };
 
-    fetchProduct();
+    if (!initial) fetchProduct();
 
     const intervalId = refreshIntervalMs ? window.setInterval(() => {
       fetchProduct({ silent: true });
@@ -154,7 +157,11 @@ export const useProduct = (productId, options = {}) => {
       controller.abort();
       if (intervalId !== null) window.clearInterval(intervalId);
     };
-  }, [productId, refreshIntervalMs, lang]);
+  }, [productId, refreshIntervalMs, lang, initial]);
+
+  if (initial && (!refreshIntervalMs || product?.id !== initial.id)) {
+    return { product: initial, loading: false, error: null };
+  }
 
   return { product, loading, error };
 };

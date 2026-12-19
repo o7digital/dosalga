@@ -8,6 +8,7 @@ import {
   translateWooProductsDescriptionsToSpanish,
 } from '@/src/lib/productText';
 import {
+  storefrontCategories,
   isProductVisible,
   preferDescriptionProductImages,
 } from '@/src/lib/productVisibility';
@@ -65,6 +66,7 @@ export default async function handler(req, res) {
 
     const products = await getCatalogProducts({
       all: fetchAllProducts,
+      listing: view === 'tiles',
       page: parsePositiveInteger(page, 1),
       perPage,
       category: resolvedCategory,
@@ -78,7 +80,8 @@ export default async function handler(req, res) {
     const visibleProducts = products
       .map(preferDescriptionProductImages)
       .filter(isProductVisible);
-    const responseProducts = view === 'cards' ? visibleProducts.map(toCatalogueCard) : visibleProducts;
+    const storefront = view === 'tiles' ? visibleProducts.map(storefrontCategories) : visibleProducts;
+    const responseProducts = (view === 'cards' || view === 'tiles') ? storefront.map(toCatalogueCard) : storefront;
     const localizedProducts = String(lang).toLowerCase() === 'en'
       ? normalizeWooProductsTextToEnglish(responseProducts)
       : translateWooProductsDescriptionsToSpanish(responseProducts);

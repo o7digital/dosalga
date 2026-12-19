@@ -1,40 +1,4 @@
-import { getCatalogProduct } from '@/src/lib/catalogRepository';
-import {
-  normalizeWooProductTextToEnglish,
-  translateWooProductDescriptionsToSpanish,
-} from '@/src/lib/productText';
-import { isProductVisible, preferDescriptionProductImages } from '@/src/lib/productVisibility';
-
-const createCachedVariations = (product) => {
-  if (!Array.isArray(product?.variations)) return [];
-
-  return product.variations.map((reference) => {
-    const variation = typeof reference === 'object' ? reference : { id: reference };
-    return {
-      ...variation,
-      id: variation.id,
-      name: variation.name || product.name,
-      price: product.price,
-      regular_price: product.regular_price,
-      sale_price: product.sale_price,
-      on_sale: product.on_sale,
-      purchasable: product.purchasable,
-      stock_status: product.stock_status,
-      image: variation.image || product.images?.[0] || null,
-      images: variation.images || product.images || [],
-      attributes: Array.isArray(variation.attributes)
-        ? variation.attributes.map((attribute) => ({
-            id: attribute?.id || 0,
-            name: attribute?.name || '',
-            slug: attribute?.name || '',
-            option: attribute?.value || attribute?.option || '',
-          }))
-        : [],
-      meta_data: product.meta_data || [],
-      reviews: product.reviews || [],
-    };
-  });
-};
+import { loadStoreProduct } from '@/src/lib/storeServer';
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
@@ -48,24 +12,10 @@ export default async function handler(req, res) {
   const { id, lang = 'es' } = req.query;
 
   try {
-    const sourceProduct = await getCatalogProduct(id);
-    if (!sourceProduct) {
+    const localizedProduct = await loadStoreProduct(id, lang);
+    if (!localizedProduct) {
       return res.status(404).json({ success: false, message: 'Produit indisponible' });
     }
-
-    const product = preferDescriptionProductImages(sourceProduct);
-    if (!isProductVisible(product)) {
-      return res.status(404).json({ success: false, message: 'Produit indisponible' });
-    }
-
-    const productWithDetails = {
-      ...product,
-      reviews: Array.isArray(product.reviews) ? product.reviews : [],
-      variations: createCachedVariations(product),
-    };
-    const localizedProduct = String(lang).toLowerCase() === 'en'
-      ? normalizeWooProductTextToEnglish(productWithDetails)
-      : translateWooProductDescriptionsToSpanish(productWithDetails);
 
     return res.status(200).json({ success: true, data: localizedProduct, source: 'railway' });
   } catch (error) {

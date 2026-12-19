@@ -259,8 +259,26 @@ export const getCatalogProducts = async (options = {}) => {
     ? ''
     : ` LIMIT ${addValue(options.perPage || 24)} OFFSET ${addValue(((options.page || 1) - 1) * (options.perPage || 24))}`;
 
+  // Listing requests never need the full gallery metadata or variation payload.
+  const payload = options.listing
+    ? `jsonb_build_object(
+         'id', p.id, 'sku', p.sku, 'slug', p.slug, 'name', p.name, 'categories', p.categories, 'images', (
+           SELECT jsonb_agg(jsonb_build_object('src', CASE WHEN jsonb_typeof(image) = 'string' THEN image #>> '{}' ELSE image->>'src' END))
+           FROM jsonb_array_elements(COALESCE(p.images, '[]')) AS gallery(image)
+         ), 'price', p.price, 'sale_price', p.sale_price, 'regular_price', p.regular_price,
+         'on_sale', p.on_sale, 'type', p.type, 'purchasable', p.purchasable,
+         'stock_status', p.stock_status, 'description', p.description, 'short_description', p.short_description
+       )`
+    : 'storefront_catalog_products.payload';
+  const listingFields = options.listing
+    ? `CROSS JOIN LATERAL jsonb_to_record(storefront_catalog_products.payload) AS p(
+         id bigint, sku text, slug text, name text, categories jsonb, images jsonb, price text, sale_price text,
+         regular_price text, on_sale boolean, type text, purchasable boolean, stock_status text,
+         description text, short_description text
+       )`
+    : '';
   const result = await query(`
-    SELECT storefront_catalog_products.payload,
+    SELECT ${payload} AS payload,
            admin_listing.active AS admin_active,
            admin_product.status AS admin_status,
            admin_listing.sale_price AS admin_sale_price,
@@ -280,6 +298,7 @@ export const getCatalogProducts = async (options = {}) => {
            product_price_registry.verified,
            product_price_registry.updated_at
     FROM storefront_catalog_products
+    ${listingFields}
     LEFT JOIN store_listings admin_listing
       ON admin_listing.external_id = 'wp-dosalga-mexico-' || storefront_catalog_products.woo_id::text
     LEFT JOIN products admin_product ON admin_product.id = admin_listing.product_id

@@ -1,8 +1,11 @@
 import React from "react";
+import StoreHead from "@/src/components/common/StoreHead";
 
 const PrivacyPolicy = () => {
   return (
     <div className="privacy-policy-section pt-120 pb-120">
+      <StoreHead lang="en" path="/es/privacy-policy" enPath="/en/privacy-policy"
+        title="Privacy Policy | Dosalga Mexico" description="Learn how Dosalga uses personal information and how to contact the privacy team." />
         <div className="container">
           <div className="row">
             <div className="col-lg-12">

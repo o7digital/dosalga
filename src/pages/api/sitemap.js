@@ -1,116 +1,16 @@
-import { getCatalogCategories, getCatalogProducts } from '@/src/lib/catalogRepository';
+import { loadStoreListing } from '@/src/lib/storeServer';
+import { sitemapXml } from '@/src/lib/storeSeo.mjs';
 
-/**
- * API Route pour générer le sitemap dynamique depuis WooCommerce
- * Accessible via: /api/sitemap
- */
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
   try {
-    const siteUrl = 'https://www.dosalga.online';
-    const currentDate = new Date().toISOString().split('T')[0];
-    const locales = ['en', 'es', 'de', 'fr', 'it', 'pt'];
-    const pageSlugs = [
-      { slug: '', changefreq: 'daily', priority: '1.0' },
-      { slug: '/about-us', changefreq: 'weekly', priority: '0.8' },
-      { slug: '/services', changefreq: 'weekly', priority: '0.7' },
-      { slug: '/contact', changefreq: 'monthly', priority: '0.7' },
-      { slug: '/privacy-policy', changefreq: 'monthly', priority: '0.6' },
-      { slug: '/returns-and-refunds', changefreq: 'monthly', priority: '0.6' },
-      { slug: '/shipping-policy', changefreq: 'monthly', priority: '0.6' },
-      { slug: '/taxes-and-duties', changefreq: 'monthly', priority: '0.6' },
-      { slug: '/terms-and-conditions', changefreq: 'monthly', priority: '0.6' },
-    ];
-
-    const localizedSlug = (locale, slug) => {
-      if (slug === '/taxes-and-duties' && locale === 'es') return '/impuestos-y-aranceles';
-      return slug;
-    };
-
-    const urlFor = (locale, slug) => {
-      const path = localizedSlug(locale, slug);
-      const prefix = locale === 'en' ? '' : `/${locale}`;
-      return `${siteUrl}${prefix}${path}`;
-    };
-
-    // Railway is the storefront source; sitemap generation never blocks on WP.
-    let products = [];
-    let categories = [];
-
-    try {
-      [products, categories] = await Promise.all([
-        getCatalogProducts({ all: true, orderby: 'date', order: 'desc' }),
-        getCatalogCategories(),
-      ]);
-    } catch (error) {
-      console.error('Error reading the Railway catalog for sitemap:', error.message);
-      // Continue with static pages if the catalog database is unavailable.
-    }
-
-    // Construire le XML du sitemap
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" 
-        xmlns:xhtml="http://www.w3.org/1999/xhtml">
-  
-`;
-
-    // Pages core with hreflang
-    pageSlugs.forEach((page) => {
-      locales.forEach((locale) => {
-        xml += `
-  <url>
-    <loc>${urlFor(locale, page.slug)}</loc>
-    <lastmod>${currentDate}</lastmod>
-    <changefreq>${page.changefreq}</changefreq>
-    <priority>${page.priority}</priority>`;
-        locales.forEach((alt) => {
-          xml += `
-    <xhtml:link rel="alternate" hreflang="${alt}" href="${urlFor(alt, page.slug)}" />`;
-        });
-        xml += `
-    <xhtml:link rel="alternate" hreflang="x-default" href="${urlFor('en', page.slug)}" />
-  </url>
-`;
-      });
-    });
-
-    // Ajouter les catégories de produits
-    categories.forEach(category => {
-      if (category.count > 0) {
-        xml += `
-  <url>
-    <loc>${siteUrl}/category/${category.slug}</loc>
-    <lastmod>${currentDate}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-`;
-      }
-    });
-
-    // Ajouter les produits
-    products.forEach(product => {
-      const productDate = product.date_modified || product.date_created || currentDate;
-      xml += `
-  <url>
-    <loc>${siteUrl}/shop/product/${product.id}</loc>
-    <lastmod>${productDate.split('T')[0]}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
-  </url>
-`;
-    });
-
-    xml += `
-</urlset>`;
-
-    // Définir les headers
-    res.setHeader('Content-Type', 'text/xml');
-    res.setHeader('Cache-Control', 'no-store, max-age=0');
-    res.setHeader('Vercel-CDN-Cache-Control', 'no-store');
-    
-    res.status(200).send(xml);
+    const { products, categories } = await loadStoreListing();
+    const xml = sitemapXml(products, categories);
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    return res.status(200).send(xml);
   } catch (error) {
-    console.error('Sitemap generation error:', error);
-    res.status(500).json({ error: 'Error generating sitemap' });
+    console.error('Sitemap unavailable', error.message);
+    res.setHeader('Retry-After', '300');
+    return res.status(503).end();
   }
 }

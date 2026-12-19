@@ -1,30 +1,11 @@
 import React from "react";
-import Head from "next/head";
+import StoreHead from "@/src/components/common/StoreHead";
 
 const TermsAndConditionsEsPage = () => {
-  const siteUrl = "https://dosalga.com";
-  const locales = ['en', 'es', 'de', 'fr', 'it', 'pt'];
-  const slugByLocale = { en: '/terms-and-conditions', es: '/terms-and-conditions', de: '/terms-and-conditions', fr: '/terms-and-conditions', it: '/terms-and-conditions', pt: '/terms-and-conditions' };
-  const currentLocale = 'es';
-  const hrefFor = (locale) => `${siteUrl}${locale === 'en' ? '' : `/${locale}`}${slugByLocale[locale]}`;
-  const ogLocale = 'es_ES';
-
   return (
     <>
-      <Head>
-        <title>Términos y Condiciones | Dosalga</title>
-        <meta
-          name="description"
-          content="Términos y Condiciones de Venta para compras en Dosalga. Incluye información sobre precios, pagos, envíos, devoluciones, responsabilidad y ley aplicable."
-        />
-        <link rel="canonical" href={hrefFor(currentLocale)} />
-        {locales.map((locale) => (
-          <link key={locale} rel="alternate" hrefLang={locale} href={hrefFor(locale)} />
-        ))}
-        <link rel="alternate" hrefLang="x-default" href={hrefFor('en')} />
-        <meta property="og:locale" content={ogLocale} />
-        <meta property="og:url" content={hrefFor(currentLocale)} />
-      </Head>
+      <StoreHead lang="es" path="/es/terms-and-conditions" enPath="/en/terms-and-conditions"
+        title="Términos y Condiciones | Dosalga" description="Términos y Condiciones de Venta para compras en Dosalga. Incluye información sobre precios, pagos, envíos, devoluciones, responsabilidad y ley aplicable." />
 
       <div className="privacy-policy-section pt-120 pb-120">
         <div className="container">
