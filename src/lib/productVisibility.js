@@ -105,6 +105,9 @@ export const galleryCovers = {
 // Correct misplaced MX items only in the public storefront. Never change the
 // underlying supplier listing or its publication status.
 const categoryCorrections = {
+  38288: ['mens-shoes', { id: 38, slug: 'mens-tshirts', name: "Men's T-Shirts" }],
+  35309: ['mens-shoes', { id: 51, slug: 'womens-shoes', name: "Women's Shoes" }],
+  35602: ['mens-shoes', { id: 51, slug: 'womens-shoes', name: "Women's Shoes" }],
   31134: ['men-sweater', { id: 36, slug: 'travel-bags', name: 'Travel Bags' }],
   35254: ['hats', { id: 25, slug: 'shoes', name: 'Shoes' }],
   20006: ['womens-sportswear', { id: 41, slug: 'men-sweater', name: "Men's Sweaters" }],

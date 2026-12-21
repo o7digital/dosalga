@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ListingHead from '@/src/components/common/ListingHead';
-import { PAGE_SIZE, categoryLabel, categoryPath, collections, pagePath } from '@/src/lib/storeSeo.mjs';
+import { PAGE_SIZE, categoryPath, listingCopy, pagePath } from '@/src/lib/storeSeo.mjs';
 import { useRouter } from 'next/router';
 import ProductCard from '@/src/components/common/ProductCard';
 import CategoryPhotos from '@/src/components/common/CategoryPhotos';
@@ -23,7 +23,6 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
   const router = useRouter();
   const currentLang = router.pathname.split('/')[1] === 'en' ? 'en' : 'es';
   const isSpanish = currentLang === 'es';
-  const Heading = home ? 'h2' : 'h1';
   const [sortKey, setSortKey] = useState('recommended');
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -74,15 +73,12 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
     router.replace({ pathname: router.pathname, query }, undefined, { shallow: true, scroll: false });
   };
 
-  const title = category ? categoryLabel(category, currentLang) : search.trim()
-    ? isSpanish ? 'Resultados' : 'Search results'
-    : home ? (isSpanish ? 'Ideas para regalar' : 'Gift ideas')
-    : isSpanish ? 'Tienda en línea' : 'Shop online';
-  const intro = !home && isSpanish && category && collections[category.slug]?.[2];
+  const copy = listingCopy(category, currentLang, home && page === 1);
+  const title = search.trim() ? (isSpanish ? 'Resultados' : 'Search results') : copy.title;
 
   return (
     <>
-      <ListingHead lang={currentLang} home={home} category={category} page={page} cards={cards} />
+      <ListingHead lang={currentLang} home={home} category={category} page={page} cards={cards} copy={copy} />
       <section className={styles.catalog} id="catalog" aria-label={isSpanish ? 'Tienda' : 'Shop'}>
         <div className="container-lg container-fluid">
           <CategoryPhotos
@@ -93,7 +89,7 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
           />
 
           <div className={styles.tools}>
-            <Heading aria-live="polite">{title}</Heading>
+            <h1 aria-live="polite">{title}</h1>
             <div className={styles.controls}>
               <label className={styles.search}>
                 <i className="bi bi-search" aria-hidden="true" />
@@ -120,7 +116,7 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
             </div>
           </div>
 
-          {intro && <p className={styles.intro}>{intro}</p>}
+          {!search.trim() && <p className={styles.intro}>{copy.description}</p>}
           {page > 1 && !search && sortKey === 'recommended' && (
             <a href={pagePath(shopPath, page - 1)} className={styles.previous}>
               ← {isSpanish ? 'Página anterior' : 'Previous page'}
