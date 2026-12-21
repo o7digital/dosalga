@@ -11,6 +11,7 @@ import {
 
 import { buildCategories, recommendProducts } from './shopSelection.mjs';
 import { PAGE_SIZE, categoryPath } from './storeSeo.mjs';
+import { collectionSearches } from './localSearchMx.mjs';
 
 const createCachedVariations = (product) => {
   if (!Array.isArray(product?.variations)) return [];
@@ -150,6 +151,7 @@ export async function listingProps(context) {
     });
     return { props: { listing: {
       cards, groups, selected: selected?.id || '', page: Number(page), more: start + PAGE_SIZE < ordered.length,
+      localSearches: lang === 'es' && selected ? collectionSearches(selected.slug, products) : [],
     } } };
   } catch (error) {
     return unavailable(context.res, error);

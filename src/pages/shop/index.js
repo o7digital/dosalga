@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import ListingHead from '@/src/components/common/ListingHead';
-import { PAGE_SIZE, categoryPath, listingCopy, pagePath } from '@/src/lib/storeSeo.mjs';
+import { PAGE_SIZE, categoryPath, listingCopy, pagePath, productPath } from '@/src/lib/storeSeo.mjs';
+import { collectionSearches, localSearchLabel } from '@/src/lib/localSearchMx.mjs';
 import { useRouter } from 'next/router';
 import ProductCard from '@/src/components/common/ProductCard';
 import CategoryPhotos from '@/src/components/common/CategoryPhotos';
@@ -75,6 +76,8 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
 
   const copy = listingCopy(category, currentLang, home && page === 1);
   const title = search.trim() ? (isSpanish ? 'Resultados' : 'Search results') : copy.title;
+  const localSearches = useInitial ? listing.localSearches
+    : isSpanish && category ? collectionSearches(category.slug, catalogue) : [];
 
   return (
     <>
@@ -157,6 +160,18 @@ const ShopPage = ({ listing, home = false, unavailable = false }) => {
                 </a>
               )}
             </>
+          )}
+          {!search.trim() && localSearches?.length > 0 && (
+            <nav className={styles.related} aria-label="Productos relacionados en Ciudad de México">
+              <h2>Explora este departamento en CDMX</h2>
+              <ul>
+                {localSearches.map(({ term, id }) => (
+                  <li key={term}>
+                    <a href={productPath(id, 'es')}>{localSearchLabel(term)}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           )}
         </div>
       </section>

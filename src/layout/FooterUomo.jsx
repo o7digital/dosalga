@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import { categoryPath } from '../lib/storeSeo.mjs';
+import { footerSearches, localSearchLabel } from '../lib/localSearchMx.mjs';
 
 const FooterUomo = () => {
     const [email, setEmail] = useState('');
@@ -154,7 +156,53 @@ const FooterUomo = () => {
                 </div>
             </div>
 
+            <nav id="catalogo-cdmx" className="footer-catalog" lang="es-MX" aria-label="Catálogo en Ciudad de México">
+                <ul className="container">
+                    {footerSearches.map(({ slug, term }, index) => (
+                        <li key={term}>
+                            <a href={categoryPath({ slug }, 'es')}>{localSearchLabel(term)}</a>
+                            {index < footerSearches.length - 1 && <span aria-hidden="true"> · </span>}
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+
             <style jsx>{`
+                .footer-catalog {
+                    padding: 16px 0 24px;
+                    background: #232020;
+                    text-align: center;
+                }
+
+                .footer-catalog ul {
+                    margin: 0 auto;
+                    list-style: none;
+                }
+
+                .footer-catalog li {
+                    display: inline-block;
+                    max-width: 100%;
+                    font-size: 13px;
+                    line-height: 1.9;
+                }
+
+                .footer-catalog a {
+                    color: #d5cdca;
+                    text-decoration: none;
+                }
+
+                .footer-catalog a:hover,
+                .footer-catalog a:focus-visible {
+                    color: #fff;
+                    text-decoration: underline;
+                    text-underline-offset: 3px;
+                }
+
+                .footer-catalog span {
+                    margin: 0 .45em;
+                    color: #bbaaa5;
+                }
+
                 .uomo-footer {
                     background: #bcbcbc;
                     color: #000;

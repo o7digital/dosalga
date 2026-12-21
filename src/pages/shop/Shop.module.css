@@ -192,6 +192,32 @@
 
 .catalog .more:hover { background: #550812; }
 
+.related {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #dfd5cd;
+}
+
+.related h2 {
+  color: #361719;
+  font: 400 24px/1.25 Baskerville, Georgia, serif;
+}
+
+.related ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 0;
+  margin: 12px 0 0;
+  list-style: none;
+}
+
+.related a {
+  color: var(--wine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 991px) {
   .catalog { scroll-margin-top: 70px; }
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 16px; }

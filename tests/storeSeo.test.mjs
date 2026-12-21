@@ -5,6 +5,7 @@ import {
   pagePath, productSchema, sitemapXml,
 } from '../src/lib/storeSeo.mjs';
 import { buildCategories } from '../src/lib/shopSelection.mjs';
+import { collectionSearches, footerSearches, localSearchLabel } from '../src/lib/localSearchMx.mjs';
 import { isProductVisible, storefrontCategories } from '../src/lib/productVisibility.js';
 import { translateWooProductDescriptionsToSpanish } from '../src/lib/productText.js';
 
@@ -14,6 +15,21 @@ const jacket = {
   categories: [{ id: 35, name: "Women's Jackets", slug: 'womens-jackets' }],
   admin_catalog: { approved: true },
 };
+
+test('local footer searches cover the current collections with 25 distinct CDMX links', () => {
+  assert.equal(footerSearches.length, 25);
+  assert.equal(new Set(footerSearches.map(({ term }) => term)).size, 25);
+  assert.deepEqual(new Set(footerSearches.map(({ slug }) => slug)), new Set(Object.keys(collections)));
+  for (const { term } of footerSearches) assert.match(localSearchLabel(term), /Ciudad de México \(CDMX\)$/);
+});
+
+test('local collection links only refer to products in the public catalog', () => {
+  const products = [jacket, { id: 26577 }];
+  const links = collectionSearches('womens-swimsuit', products);
+  assert.deepEqual(links.map(({ id }) => id), [26577]);
+  assert.deepEqual(collectionSearches('womens-swimsuit', []), []);
+  assert.deepEqual(collectionSearches('new-collection', products), []);
+});
 
 test('MX language, links and separate page URLs match the two storefronts', () => {
   assert.equal(documentLanguage('/'), 'es-MX');
